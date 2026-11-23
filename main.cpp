@@ -1,5 +1,5 @@
-#include "TCPHandler.cpp";
-#include "Texthandler.cpp"
+#include "TCPHandler.h"
+#include "TextHandler.h"
 
 
 
