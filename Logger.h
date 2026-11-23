@@ -1,17 +1,18 @@
 #pragma once
 #include <atomic>
 
-#define LOG_DEBUG(...), Logger::Get().Log(LogLevel::Debug, _VA_ARGS_);
-#define LOG_INFO(...), Logger::Get() / Log(LogLevel::Info, _VA_ARGS_);
-#define LOG_WARN(...), Logger::Get() / Log(LogLevel::WARNING, _VA_ARGS_);
-#define LOG_ERROR(...), Logger::Get() / Log(LogLevel::ERROR, _VA_ARGS_);
+#define LOG_DEBUG(...) Logger::Get().Log(LogLevel::Debug, __VA_ARGS__)
+#define LOG_INFO(...)  Logger::Get().Log(LogLevel::Info, __VA_ARGS__)
+#define LOG_WARN(...)  Logger::Get().Log(LogLevel::Warning, __VA_ARGS__)
+#define LOG_ERROR(...) Logger::Get().Log(LogLevel::Error, __VA_ARGS__)
+
 
 enum class LogLevel
 {
-	INFO,
-	DEBUG,
-	WARNING,
-	ERROR
+	Debug,
+	Info,
+	Warning,
+	Error
 };
 
 class Logger
@@ -19,15 +20,15 @@ class Logger
 
 	public :
 		static Logger& Get();
-		void SetLevel(LogLevel level) {level = m_MinLevel}
+		void SetLevel(LogLevel level) { m_MinLevel = level; }
 		void Log(LogLevel level, const char* fmt, ...);
 	
 	private:
-		Logger();
-		Logger(const Logger&);
-		Logger& operator = (const Logger&);
+		Logger() = default;
+		Logger(const Logger&) = delete;
+		Logger& operator = (const Logger&) = delete;
 
-		std::atomic<LogLevel> m_MinLevel{ LogLevel::INFO };
+		std::atomic<LogLevel> m_MinLevel{ LogLevel::Debug };
 };
 
 //Logger allows logs info and warning to be sent to the screen in an organised manner

@@ -10,6 +10,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "Logger.h"
+
 
 #pragma comment(lib, "Ws2_32.lib")
 
