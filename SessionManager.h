@@ -1,56 +1,8 @@
 #pragma once
 
-#ifndef WIN32_LEAN_AND_MEAN
-	#define WIN32_LEAN_AND_MEAN
-#endif
-	
-#include <winsock2.h>
-#include <ws2tcpip.h> 
-#include <windows.h>
-#include <stdio.h>
-#include <string.h>
-
-#include "Logger.h"
-
-
-#pragma comment(lib, "Ws2_32.lib")
-
-#define DEFAULT_BUFLEN 1024
-#define DEFAULT_PORT 7890
-#define MAX_SESSION_LIMIT 100
-
 class SessionManager
 {
-	struct Session
-	{
-		SOCKET Socket; 
-		char IPAddress[INET_ADDRSTRLEN]; 
-		char MessageBuffer[DEFAULT_BUFLEN]; 
-		int MessageSize; 
-		HANDLE hThread; 
-		DWORD dwThreadID;
-	}
-
-	g_SessionList[MAX_SESSION_LIMIT];
-	CRITICAL_SECTION g_csSessionList;
-
-	WSADATA wsaData;
-	SOCKET ListenSocket = INVALID_SOCKET; 
-	SOCKET ClientSocket = INVALID_SOCKET; 
-	sockaddr_in ServerAddress; 
-	sockaddr_in ClientAddress; 
-	int ClientAddressLen; 
-	char IPAddress[INET_ADDRSTRLEN]; 
-	int Result = 0; 
-	int SessionIndex;
-
-	 void Start();
-	 void Run();
-	 void End();
-
-	void AddSession(SOCKET NewSocket, const char* IPAddress);
-	void CloseSession(int SessionIndex);
-	DWORD WINAPI RecvThread(LPVOID arg);
+	
 };
 
 //Class manages sessions that multiple clients may connect to, this serves as the basic room to the client
