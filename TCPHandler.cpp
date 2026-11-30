@@ -66,8 +66,53 @@ void TCPHandler::Start()
 
 void TCPHandler::Run()
 {
+	LOG_INFO("Waiting for client to connect...");
 
+
+	ClientAddressLen = sizeof(ClientAddress);
+	ClientSocket = accept(ListenSocket,
+		(SOCKADDR*)&ClientAddress,
+		&ClientAddressLen);
+	if (INVALID_SOCKET == ClientSocket)
+	{
+		LOG_ERROR("Accept failed with error: %d\n", WSAGetLastError());
+		return;
+	}
+
+	inet_ntop(AF_INET, &ClientAddress.sin_addr,
+		IPAddress, sizeof(IPAddress));
+
+	
+	SessionIndex = AddSession(ClientSocket, IPAddress);
+	if (SessionIndex < 0)
+	{
+		printf("Session list is full. Closing %s\n", IPAddress);
+		closesocket(ClientSocket);
+		return;
+	}
+
+	LOG_INFO("Client connected. IP Address:%s, Port Number:%d, ""SessionIndex:%d\n",IPAddress, ntohs(ClientAddress.sin_port),SessionIndex);
+
+	DWORD dwThreadID;
+	HANDLE hThread = CreateThread(NULL, 0, RecvThread ,(LPVOID)(INT_PTR)SessionIndex,CREATE_SUSPENDED, &dwThreadID);
+
+	if (NULL == hThread)
+	{
+		printf("CreateThread failed: %lu\n", GetLastError());
+		CloseSession(SessionIndex);
+	}
+	return;
+
+
+	EnterCriticalSection(&g_csSessionList);
+	g_SessionList[SessionIndex].hThread = hThread;
+	g_SessionList[SessionIndex].dwThreadID = dwThreadID;
+	LeaveCriticalSection(&g_csSessionList);
+	ResumeThread(hThread);
 }
+
+
+
 
 void TCPHandler::End()
 {
@@ -122,7 +167,7 @@ DWORD WINAPI TCPHandler::RecvThread(LPVOID arg)
 	char RecvBuffer[DEFAULT_BUFLEN];
 	int RecvResult;
 	SOCKET Socket;
-	EnterCriticalSection(&g_csSessionList);
+	EnterCriticalSection(g_csSessionList);
 	Socket = g_SessionList[SessionIndex].Socket;
 	LeaveCriticalSection(&g_csSessionList);
 
