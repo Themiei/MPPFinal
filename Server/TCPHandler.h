@@ -8,7 +8,7 @@
 #include <ws2tcpip.h> 
 #include <windows.h>
 #include <stdio.h>
-#include <string.h>
+#include <string>
 
 #include "Logger.h"
 
@@ -31,11 +31,10 @@ class TCPHandler
 	{
 		SOCKET Socket;
 		char IPAddress[INET_ADDRSTRLEN];
-		char MessageBuffer[DEFAULT_BUFLEN];
-		int MessageSize;
 		HANDLE hThread;
 		DWORD dwThreadID;
 		RecvData Data;
+		std::string MessageRecv;
 	}
 
 
@@ -57,6 +56,7 @@ class TCPHandler
 	int AddSession(SOCKET NewSocket, const char* IPAddress);
 	void CloseSession(int SessionIndex);
 	static DWORD WINAPI RecvThread(LPVOID arg);
+	void ResetSession(int SessionIndex);
 
 	public:
 	bool Start();
@@ -69,3 +69,5 @@ class TCPHandler
 //TCPHandler main purpose is to provide the main loop for listening to the TCP channel and is in charge of actually sending the message out
 //main should only need to call the TCP Handler to handler anything related to Winsock
 //Only recieves and sends data
+//TCP Handler should store message buffer data as a String in a session
+//if the message buffer is longer than DEFAULT_BUFLEN characters, automatically discard the buffer and keep client connected
