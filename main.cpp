@@ -5,5 +5,18 @@
 
 int main()
 {
-	return -1;
+	TCPHandler handler;
+
+
+	bool success = handler.Start();
+	if (!success) {
+		return -1;
+	}
+
+	while (handler.IsRunning()) {
+		handler.Run();
+	}
+
+	handler.End();
+	return 0;
 }

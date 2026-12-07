@@ -39,8 +39,8 @@ class TCPHandler
 	}
 
 
-	g_SessionList[MAX_SESSION_LIMIT];
-	CRITICAL_SECTION g_csSessionList;
+	m_SessionList[MAX_SESSION_LIMIT];
+	CRITICAL_SECTION m_csSessionList;
 
 	WSADATA wsaData;
 	SOCKET ListenSocket = INVALID_SOCKET;
@@ -52,13 +52,18 @@ class TCPHandler
 	int Result = 0;
 	int SessionIndex;
 
-	void Start();
-	void Run();
-	void End();
+	bool isRunning = false;
 
 	int AddSession(SOCKET NewSocket, const char* IPAddress);
-	void CloseSession(int SessionIndex);	
+	void CloseSession(int SessionIndex);
 	static DWORD WINAPI RecvThread(LPVOID arg);
+
+	public:
+	bool Start();
+	void Run();
+	void End();
+	bool IsRunning() const;
+
 };
 
 //TCPHandler main purpose is to provide the main loop for listening to the TCP channel and is in charge of actually sending the message out
