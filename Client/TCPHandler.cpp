@@ -1,5 +1,6 @@
 #include "TCPHandler.h"
 #include <iostream>
+#include <string>
 
 bool TCPHandler::Start() {
 
@@ -32,13 +33,21 @@ bool TCPHandler::Start() {
 	if (SOCKET_ERROR == connect(m_ServerSocket, (SOCKADDR*)&ServerAddress,
 	sizeof(ServerAddress)))
 	{
-		closesocket(m_ServerSocket);
 		LOG_ERROR("Unable to connect to server: %d", WSAGetLastError());
+		closesocket(m_ServerSocket);
 		WSACleanup();
 		return false;
 	}
 
 	LOG_INFO("Connected to the server.");
+
+	m_hThread = CreateThread(NULL, 0, RecvThread, this, 0, &m_ThreadID);
+
+	if (NULL == m_hThread)
+	{
+		LOG_ERROR("CreateThread failed: %lu", GetLastError());
+		return false;
+	}
 
 	isRunning = true; 
 
@@ -46,13 +55,75 @@ bool TCPHandler::Start() {
 }
 
 void TCPHandler::Run() {
-	std::cin >> m_SessionID;
+	std::string input;
+	
+
+	if (std::getline(std::cin, input)) {
+		isRunning = false;
+		return;
+	}
+
+	bool Success = SendData(input.c_str(), (int)input.length());
+	std::cin.clear();
+
+	if(!Success)
+	{
+		LOG_ERROR("Failed to send data to server.");
+	}
 }
 
 void TCPHandler::End() {
-	
+
+	if (NULL != m_hThread)
+	{
+		WaitForSingleObject(m_hThread, INFINITE);
+		CloseHandle(m_hThread);
+	}
+		
+	closesocket(m_ServerSocket);
+	WSACleanup();
+
 }
 
 bool TCPHandler::IsRunning() {
 	return isRunning;
+}
+
+DWORD WINAPI TCPHandler::RecvThread(LPVOID arg) {
+
+	TCPHandler* pThis = (TCPHandler*)arg;
+	char RecvBuffer[DEFAULT_BUFLEN];
+	int RecvResult;
+
+	while (true)
+	{
+		RecvResult = recv(pThis->m_ServerSocket, RecvBuffer, DEFAULT_BUFLEN - 1, 0);
+		if (0 == RecvResult)
+		{
+			LOG_INFO("Server closed the connection");
+			break;
+		}
+		if (SOCKET_ERROR == RecvResult)
+		{
+			LOG_ERROR("recv failed: %d", WSAGetLastError());
+			break;
+		}
+
+		RecvBuffer[RecvResult] = '\0';
+		LOG_INFO("Received: %s", RecvBuffer);
+	}
+	return 0;
+}
+
+bool TCPHandler::SendData(const char* data, int length) {
+	int Result;
+
+	if (SOCKET_ERROR == (Result = send(m_ServerSocket, data, length, 0))) {
+		LOG_ERROR("Send failed: %d", WSAGetLastError());
+		isRunning = false;
+		return false;
+	}
+
+	LOG_INFO("Bytes sent: %d", Result);
+	return true;
 }

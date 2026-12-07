@@ -24,10 +24,12 @@ class TCPHandler
 
 	SOCKET m_ServerSocket = INVALID_SOCKET;
 	HANDLE m_hThread = 0;
+	DWORD m_ThreadID = 0;
 	int m_SessionID = 0;
 	std::atomic<bool> isRunning = false;
 
 	static DWORD WINAPI RecvThread(LPVOID arg);
+	bool SendData(const char* data, int length);
 
 public:
 	bool Start();
