@@ -19,7 +19,8 @@ class WrapperHandler
 // Find <, if none discard everything
 //Discard everything before 
 //Find >
-//else append with recv and wait for >
+//if no > and exceeds buffer limit discard everything
 //record chars inside <>
 //remove <word>
 //send message
+//back to <
