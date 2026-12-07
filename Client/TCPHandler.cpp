@@ -55,16 +55,19 @@ bool TCPHandler::Start() {
 }
 
 void TCPHandler::Run() {
-	std::string input;
-	
 
-	if (std::getline(std::cin, input)) {
+	std::string input;
+
+	if (!std::getline(std::cin, input)) {
 		isRunning = false;
 		return;
 	}
 
+	if (input.empty()) {
+		return;
+	}
+
 	bool Success = SendData(input.c_str(), (int)input.length());
-	std::cin.clear();
 
 	if(!Success)
 	{
@@ -74,13 +77,15 @@ void TCPHandler::Run() {
 
 void TCPHandler::End() {
 
+	
+	closesocket(m_ServerSocket);
+
 	if (NULL != m_hThread)
 	{
 		WaitForSingleObject(m_hThread, INFINITE);
 		CloseHandle(m_hThread);
 	}
-		
-	closesocket(m_ServerSocket);
+
 	WSACleanup();
 
 }
@@ -98,14 +103,19 @@ DWORD WINAPI TCPHandler::RecvThread(LPVOID arg) {
 	while (true)
 	{
 		RecvResult = recv(pThis->m_ServerSocket, RecvBuffer, DEFAULT_BUFLEN - 1, 0);
+
 		if (0 == RecvResult)
 		{
 			LOG_INFO("Server closed the connection");
 			break;
 		}
+
 		if (SOCKET_ERROR == RecvResult)
 		{
-			LOG_ERROR("recv failed: %d", WSAGetLastError());
+			if (pThis->isRunning) {
+				LOG_ERROR("Recv failed: %d", WSAGetLastError());
+			}
+
 			break;
 		}
 
