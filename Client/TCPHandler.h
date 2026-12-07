@@ -34,5 +34,7 @@ public:
 	void Run();
 	void End();
 
+	bool IsRunning();
+
 };
 
