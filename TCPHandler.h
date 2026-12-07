@@ -1,5 +1,4 @@
 #pragma once
-#pragma once
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -22,6 +21,12 @@
 
 class TCPHandler
 {
+	struct RecvData
+	{
+		int SessionIndex;
+		TCPHandler* pThis;
+	};
+
 	struct Session
 	{
 		SOCKET Socket;
@@ -30,7 +35,9 @@ class TCPHandler
 		int MessageSize;
 		HANDLE hThread;
 		DWORD dwThreadID;
+		RecvData Data;
 	}
+
 
 	g_SessionList[MAX_SESSION_LIMIT];
 	CRITICAL_SECTION g_csSessionList;
@@ -50,8 +57,8 @@ class TCPHandler
 	void End();
 
 	int AddSession(SOCKET NewSocket, const char* IPAddress);
-	void CloseSession(int SessionIndex);
-	DWORD WINAPI RecvThread(LPVOID arg);
+	void CloseSession(int SessionIndex);	
+	static DWORD WINAPI RecvThread(LPVOID arg);
 };
 
 //TCPHandler main purpose is to provide the main loop for listening to the TCP channel and is in charge of actually sending the message out

@@ -29,13 +29,15 @@ void TCPHandler::Start()
 		return;
 	}
 
-	LOG_INFO("WSA Startup Successful");
+	LOG_INFO("WSA Socket Created");
 
 	//Serv Details Info
 	memset(&ServerAddress, 0, sizeof(ServerAddress));
 	ServerAddress.sin_family = AF_INET;
 	ServerAddress.sin_port = htons(DEFAULT_PORT);
 	ServerAddress.sin_addr.s_addr = htonl(INADDR_ANY);
+
+
 
 	//Bind Listening Socket
 	Result = bind(ListenSocket, (SOCKADDR*)&ServerAddress, sizeof(ServerAddress));
@@ -93,20 +95,26 @@ void TCPHandler::Run()
 
 	LOG_INFO("Client connected. IP Address:%s, Port Number:%d, ""SessionIndex:%d\n",IPAddress, ntohs(ClientAddress.sin_port),SessionIndex);
 
+	
 	DWORD dwThreadID;
-	HANDLE hThread = CreateThread(NULL, 0, RecvThread ,(LPVOID)(INT_PTR)SessionIndex,CREATE_SUSPENDED, &dwThreadID);
+	HANDLE hThread = CreateThread(NULL, 0, RecvThread ,&g_SessionList[SessionIndex].Data,CREATE_SUSPENDED, &dwThreadID);
 
 	if (NULL == hThread)
 	{
 		printf("CreateThread failed: %lu\n", GetLastError());
 		CloseSession(SessionIndex);
+		return;
 	}
-	return;
+
 
 
 	EnterCriticalSection(&g_csSessionList);
 	g_SessionList[SessionIndex].hThread = hThread;
 	g_SessionList[SessionIndex].dwThreadID = dwThreadID;
+	RecvData data;
+	data.SessionIndex = SessionIndex;
+	data.pThis = this;
+	g_SessionList[SessionIndex].Data = data;
 	LeaveCriticalSection(&g_csSessionList);
 	ResumeThread(hThread);
 }
@@ -147,29 +155,31 @@ int TCPHandler::AddSession(SOCKET NewSocket, const char* IPAddress)
 void TCPHandler::CloseSession(int SessionIndex)
 {
 	EnterCriticalSection(&g_csSessionList);
-	Session SessionInfo = g_SessionList[SessionIndex];
+	Session* SessionInfo = &g_SessionList[SessionIndex];
 	printf("Connection closed. SessionIndex:%d, ThreadID:%lu\n",
-		SessionIndex, SessionInfo.dwThreadID);
+		SessionIndex, SessionInfo->dwThreadID);
 
-	closesocket(SessionInfo.Socket);
-	if (NULL != SessionInfo.hThread)
-		CloseHandle(SessionInfo.hThread);
+	closesocket(SessionInfo->Socket);
+	if (NULL != SessionInfo->hThread)
+		CloseHandle(SessionInfo->hThread);
 
 
-	memset(&SessionInfo, 0, sizeof(SessionInfo));
-	SessionInfo.Socket = INVALID_SOCKET;
+	memset(SessionInfo, 0, sizeof(Session));
+	SessionInfo->Socket = INVALID_SOCKET;
 	LeaveCriticalSection(&g_csSessionList);
 }
 
 DWORD WINAPI TCPHandler::RecvThread(LPVOID arg)
 {
-	int SessionIndex = (int)(INT_PTR)arg;
+	RecvData* pData = (RecvData*)arg;
+	int SessionIndex = pData->SessionIndex;
+	TCPHandler* pThis = pData->pThis;
 	char RecvBuffer[DEFAULT_BUFLEN];
 	int RecvResult;
 	SOCKET Socket;
-	EnterCriticalSection(g_csSessionList);
-	Socket = g_SessionList[SessionIndex].Socket;
-	LeaveCriticalSection(&g_csSessionList);
+	EnterCriticalSection(&pThis->g_csSessionList);
+	Socket = pThis->g_SessionList[SessionIndex].Socket;
+	LeaveCriticalSection(&pThis->g_csSessionList);
 
 	printf("New thread created for SessionIndex:%d, ThreadID:%lu\n",
 		SessionIndex, GetCurrentThreadId());
@@ -200,9 +210,9 @@ DWORD WINAPI TCPHandler::RecvThread(LPVOID arg)
 				continue;
 
 
-			memcpy(g_SessionList[SessionIndex].MessageBuffer,
+			memcpy(pThis->g_SessionList[SessionIndex].MessageBuffer,
 				Message, Length);
-			g_SessionList[SessionIndex].MessageSize = Length;
+			pThis->g_SessionList[SessionIndex].MessageSize = Length;
 			printf("Received from SessionIndex:%d : %s\n", SessionIndex, Message);
 
 
@@ -214,6 +224,6 @@ DWORD WINAPI TCPHandler::RecvThread(LPVOID arg)
 	}
 
 
-	CloseSession(SessionIndex);
+	pThis->CloseSession(pThis->g_SessionList[SessionIndex].Data.SessionIndex);
 	return 0;
 }
