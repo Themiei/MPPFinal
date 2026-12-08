@@ -236,3 +236,21 @@ void TCPHandler::ResetSession(int SessionIndex) {
 	m_SessionList[SessionIndex].Data.SessionIndex = 0;
 	
 }
+
+void TCPHandler::SendToTarget(int SessionIndex, std::string message) {
+	
+}
+
+void TCPHandler::SendToAll(int SessionIndex, std::string message) {
+
+}
+
+std::vector<SOCKET> TCPHandler::CollectIDs() {
+	std::vector<SOCKET> idArray;
+
+	for (auto& Session : m_SessionList) {
+		if (!Session.Socket)
+			continue;
+		idArray.push_back(Session.Socket);
+	}
+}

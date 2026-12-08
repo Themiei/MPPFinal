@@ -1,7 +1,7 @@
 #include "TextHandler.h"
+#include "TCPHandler.h"
 
-
-void TextHandler::ParseCommand(std::string& Packet)
+void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int sessionIndex)
 {
 	size_t commandSize = Packet.find_first_of(" ");
 	std::string command = Packet.substr(0, commandSize);
@@ -9,7 +9,6 @@ void TextHandler::ParseCommand(std::string& Packet)
 		Packet.clear();
 	else
 		Packet.erase(0, commandSize + 1);
-
 
 	
 	CommandDictionary::Commands enumCommand;
@@ -24,7 +23,7 @@ void TextHandler::ParseCommand(std::string& Packet)
 	case CommandDictionary::Commands::Chat:
 		if (Packet.empty())
 		{
-			LOG_ERROR("Empty Chat Command used");
+			LOG_WARN("Empty Chat Command used");
 			return;
 		}
 		LOG_INFO("Chat Command used");

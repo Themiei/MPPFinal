@@ -2,14 +2,18 @@
 #include <string>
 #include <map>
 #include "CommandDictionary.h"
+#include <Windows.h>
 #include "Logger.h"
+#include "TCPHandler.h"
+class TCPHandler;
 class TextHandler
 {
-
+	
 	static CommandDictionary dictionary;
 
 public:
-	static void ParseCommand(std::string& Packet);
+
+	static void ParseCommand(std::string& Packet, LPVOID arg);
 };
 
 //Texthandler will interpret the text accordingly and perform the actions

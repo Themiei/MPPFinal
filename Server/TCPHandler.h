@@ -23,6 +23,8 @@
 
 class TCPHandler
 {
+
+private:
 	struct RecvData
 	{
 		int SessionIndex;
@@ -60,11 +62,18 @@ class TCPHandler
 	static DWORD WINAPI RecvThread(LPVOID arg);
 	void ResetSession(int SessionIndex);
 
-	public:
+public:
+
+
 	bool Start();
 	void Run();
 	void End();
 	bool IsRunning() const;
+
+	void SendToTarget(int SessionIndex, std::string message);
+	void SendToAll(int SessionIndex, std::string message);
+	std::vector<SOCKET> CollectIDs();
+
 
 };
 
