@@ -7,7 +7,7 @@
 class WrapperHandler
 {
 public:
-	std::vector<std::string> ParseMessage(std::string& Buffer, const std::string &newData);
+	static std::vector<std::string> ParseMessage(std::string& Buffer, const std::string &newData);
 };
 
 //Wrapperhandler will handle raw data from the TCP connection and unprocessed data from the screenn.

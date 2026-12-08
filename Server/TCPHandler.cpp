@@ -198,22 +198,16 @@ DWORD WINAPI TCPHandler::RecvThread(LPVOID arg)
 			LOG_INFO("Recv failed: %d", WSAGetLastError());
 			break;
 		}
-		RecvBuffer[RecvResult] = '\0';
+		std::string newRecvData(RecvBuffer, RecvResult);
+		std::vector<std::string> Packets = WrapperHandler::ParseMessage(pThis->m_SessionList[SessionIndex].MessageRecv, newRecvData);
 
-		int Pos = 0;
-		while (Pos < RecvResult)
+
+		for (const auto& Packet : Packets)
 		{
-			char* Message = &RecvBuffer[Pos];
-			int Length = (int)strlen(Message) + 1;
-			Pos += Length;
-			if (Length == 1)
-				continue;
+			
+			LOG_INFO("Message Recieved from server, %s", Packet.c_str());
 
-			pThis->m_SessionList[SessionIndex].MessageRecv.append(Message);
-			LOG_INFO("Received from SessionIndex:%d : %s", SessionIndex, Message);
-
-
-			if (SOCKET_ERROR == send(Socket, Message, Length, 0))
+			if (SOCKET_ERROR == send(Socket, Packet.c_str(), (int)Packet.length(), 0))
 			{
 				LOG_ERROR("Send failed: %d", WSAGetLastError());
 			}
