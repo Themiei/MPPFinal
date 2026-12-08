@@ -70,4 +70,4 @@ class TCPHandler
 //main should only need to call the TCP Handler to handler anything related to Winsock
 //Only recieves and sends data
 //TCP Handler should store message buffer data as a String in a session
-//if the message buffer is longer than DEFAULT_BUFLEN characters, automatically discard the buffer and keep client connected
+
