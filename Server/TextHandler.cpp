@@ -22,6 +22,11 @@ void TextHandler::ParseCommand(std::string& Packet)
 
 	switch (enumCommand) {
 	case CommandDictionary::Commands::Chat:
+		if (Packet.empty())
+		{
+			LOG_ERROR("Empty Chat Command used");
+			return;
+		}
 		LOG_INFO("Chat Command used");
 		break;
 	case CommandDictionary::Commands::UserList:
