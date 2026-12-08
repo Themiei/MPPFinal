@@ -1,10 +1,8 @@
 #pragma once
 #include <string>
-#include <map>
 #include "CommandDictionary.h"
-#include <Windows.h>
-#include "Logger.h"
-#include "TCPHandler.h"
+
+
 class TCPHandler;
 class TextHandler
 {
@@ -13,7 +11,7 @@ class TextHandler
 
 public:
 
-	static void ParseCommand(std::string& Packet, LPVOID arg);
+	static void ParseCommand(std::string& Packet, TCPHandler* handler, int &sessionIndex);
 };
 
 //Texthandler will interpret the text accordingly and perform the actions

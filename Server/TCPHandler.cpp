@@ -204,7 +204,7 @@ DWORD WINAPI TCPHandler::RecvThread(LPVOID arg)
 
 		for (auto& Packet : Packets)
 		{
-			TextHandler::ParseCommand(Packet);
+			TextHandler::ParseCommand(Packet, pThis, SessionIndex);
 			LOG_INFO("Message Recieved from server, %s", Packet.c_str());
 
 			if (SOCKET_ERROR == send(Socket, Packet.c_str(), (int)Packet.length(), 0))
@@ -238,19 +238,45 @@ void TCPHandler::ResetSession(int SessionIndex) {
 }
 
 void TCPHandler::SendToTarget(int SessionIndex, std::string message) {
+
+	if (SessionIndex >= MAX_SESSION_LIMIT || m_SessionList[SessionIndex].Socket == INVALID_SOCKET || SessionIndex < 0)
+		return;
+
+	EnterCriticalSection(&m_csSessionList);
 	
+	SOCKET targetSocket = m_SessionList[SessionIndex].Socket;
+	if (SOCKET_ERROR == send(targetSocket, message.c_str(), (int)message.length(), 0))
+	{
+		LOG_ERROR("Send failed: %d", WSAGetLastError());
+	}
+	LeaveCriticalSection(&m_csSessionList);
 }
 
 void TCPHandler::SendToAll(int SessionIndex, std::string message) {
-
+	if (SessionIndex >= MAX_SESSION_LIMIT)
+		return;
+	EnterCriticalSection(&m_csSessionList);
+	for (int i = 0; i < MAX_SESSION_LIMIT; i++) {
+		if (i == SessionIndex || m_SessionList[i].Socket == INVALID_SOCKET)
+			continue;
+		if (SOCKET_ERROR == send(m_SessionList[i].Socket, message.c_str(), (int)message.length(), 0))
+		{
+			LOG_ERROR("Send failed: %d", WSAGetLastError());
+		}
+	}
+	LeaveCriticalSection(&m_csSessionList);
 }
 
 std::vector<SOCKET> TCPHandler::CollectIDs() {
+	EnterCriticalSection(&m_csSessionList);
 	std::vector<SOCKET> idArray;
 
 	for (auto& Session : m_SessionList) {
-		if (!Session.Socket)
+		if (Session.Socket == INVALID_SOCKET)
 			continue;
 		idArray.push_back(Session.Socket);
 	}
+	LeaveCriticalSection(&m_csSessionList);
+	return idArray;
+
 }

@@ -1,7 +1,7 @@
 #include "TextHandler.h"
 #include "TCPHandler.h"
 
-void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int sessionIndex)
+void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &sessionIndex)
 {
 	size_t commandSize = Packet.find_first_of(" ");
 	std::string command = Packet.substr(0, commandSize);
