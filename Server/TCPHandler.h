@@ -12,6 +12,7 @@
 
 #include "Logger.h"
 #include "WrapperHandler.h"
+#include "TextHandler.h"
 
 
 #pragma comment(lib, "Ws2_32.lib")

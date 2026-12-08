@@ -1,1 +1,43 @@
 #include "TextHandler.h"
+
+
+void TextHandler::ParseCommand(std::string& Packet)
+{
+	size_t commandSize = Packet.find_first_of(" ");
+	std::string command = Packet.substr(0, commandSize);
+	if (commandSize == std::string::npos)
+		Packet.clear();
+	else
+		Packet.erase(0, commandSize + 1);
+
+
+	
+	CommandDictionary::Commands enumCommand;
+	bool success = dictionary.Lookup(command, enumCommand);
+	
+	if (!success)
+	{
+		return;
+	}
+
+	switch (enumCommand) {
+	case CommandDictionary::Commands::Chat:
+		LOG_INFO("Chat Command used");
+		break;
+	case CommandDictionary::Commands::UserList:
+		LOG_INFO("UserList Command used");
+		break;
+	case CommandDictionary::Commands::Quit:
+		LOG_INFO("Quit Command used");
+		break;
+	case CommandDictionary::Commands::Whisper:
+		LOG_INFO("Whisper Command used");
+		break;
+	case CommandDictionary::Commands::Help:
+		LOG_INFO("Help Command used");
+		break;
+	}
+
+}
+
+CommandDictionary TextHandler::dictionary;

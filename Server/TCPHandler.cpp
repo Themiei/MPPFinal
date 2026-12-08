@@ -202,9 +202,9 @@ DWORD WINAPI TCPHandler::RecvThread(LPVOID arg)
 		std::vector<std::string> Packets = WrapperHandler::ParseMessage(pThis->m_SessionList[SessionIndex].MessageRecv, newRecvData);
 
 
-		for (const auto& Packet : Packets)
+		for (auto& Packet : Packets)
 		{
-			
+			TextHandler::ParseCommand(Packet);
 			LOG_INFO("Message Recieved from server, %s", Packet.c_str());
 
 			if (SOCKET_ERROR == send(Socket, Packet.c_str(), (int)Packet.length(), 0))
