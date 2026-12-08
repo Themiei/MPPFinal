@@ -239,7 +239,7 @@ void TCPHandler::ResetSession(int SessionIndex) {
 
 void TCPHandler::SendToTarget(int SessionIndex, std::string message) {
 
-	if (SessionIndex >= MAX_SESSION_LIMIT || m_SessionList[SessionIndex].Socket == INVALID_SOCKET || SessionIndex < 0)
+	if (SessionIndex >= MAX_SESSION_LIMIT || SessionIndex < 0 || m_SessionList[SessionIndex].Socket == INVALID_SOCKET)
 		return;
 
 	EnterCriticalSection(&m_csSessionList);
