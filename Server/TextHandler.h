@@ -4,6 +4,7 @@
 
 
 class TCPHandler;
+class WrapperHandler;
 class TextHandler
 {
 	

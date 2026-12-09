@@ -2,11 +2,11 @@
 
 
 CommandDictionary::CommandDictionary() {
-	commandMap["CHAT"] = CommandDictionary::Commands::Chat;
-	commandMap["USERLIST"] = CommandDictionary::Commands::UserList;
-	commandMap["QUIT"] = CommandDictionary::Commands::Quit;
-	commandMap["WHISPER"] = CommandDictionary::Commands::Whisper;
-	commandMap["HELP"] = CommandDictionary::Commands::Help;
+	commandMap["CHAT"] = { CommandDictionary::Commands::Chat, "Sends a message to everyone on the server", "CHAT [message]" };
+	commandMap["USERLIST"] = { CommandDictionary::Commands::UserList, "Lists how many users are online and their IDs", "USERLIST" };
+	commandMap["QUIT"] = { CommandDictionary::Commands::Quit, "Disconnects you from the server", "QUIT"};
+	commandMap["WHISPER"] = { CommandDictionary::Commands::Whisper, "Sends a private message to one user by their ID", "WHISPER [id] [message]" };
+	commandMap["HELP"] = { CommandDictionary::Commands::Help, "Shows this list of commands", "HELP" };
 
 }
 bool CommandDictionary::Lookup(const std::string& name, Commands& out) {
@@ -18,7 +18,17 @@ bool CommandDictionary::Lookup(const std::string& name, Commands& out) {
 		return false;
 	}
 
-	out = it->second;
+	out = it->second.command;
 	return true;
 
+}
+
+std::string CommandDictionary::ReturnDescriptions() const{
+	std::string Description = "Available commands: \n";
+	for (const auto& entry : commandMap) {
+		std::string entryDescription = entry.second.description + " : " + entry.second.usage + '\n';
+		Description.append(entryDescription);
+	}
+
+	return Description;
 }

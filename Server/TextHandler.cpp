@@ -1,5 +1,6 @@
 #include "TextHandler.h"
 #include "TCPHandler.h"
+#include "WrapperHandler.h"
 
 void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &sessionIndex)
 {
@@ -38,10 +39,21 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 		LOG_INFO("Whisper Command used");
 		break;
 	case CommandDictionary::Commands::Help:
-		LOG_INFO("Help Command used");
-		break;
+		{
+			LOG_INFO("Help Command used");
+
+			std::string Buffer = dictionary.ReturnDescriptions();
+			Buffer.insert(Buffer.begin(), '"');
+			Buffer.append("\"");
+			Buffer.insert(0, "HELP ");
+			Buffer = WrapperHandler::Wrap(Buffer);
+			handler->SendToTarget(sessionIndex, Buffer);
+			break;
+		}
+		
 	}
 
 }
+
 
 CommandDictionary TextHandler::dictionary;

@@ -207,10 +207,7 @@ DWORD WINAPI TCPHandler::RecvThread(LPVOID arg)
 			TextHandler::ParseCommand(Packet, pThis, SessionIndex);
 			LOG_INFO("Message Recieved from server, %s", Packet.c_str());
 
-			if (SOCKET_ERROR == send(Socket, Packet.c_str(), (int)Packet.length(), 0))
-			{
-				LOG_ERROR("Send failed: %d", WSAGetLastError());
-			}
+			
 		}
 	}
 

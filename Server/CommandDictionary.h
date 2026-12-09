@@ -15,13 +15,20 @@ public:
 		Whisper,
 		Chat
 	};
+	
+	struct CommandList {
+		Commands command;
+		std::string description;
+		std::string usage;
+	};
 
 	bool Lookup(const std::string& name, Commands& out);
+	std::string ReturnDescriptions() const;
 	CommandDictionary();
 
 private:
 
-	std::map<std::string, CommandDictionary::Commands> commandMap;
+	std::map<std::string, CommandDictionary::CommandList> commandMap;
 	
 };
 
