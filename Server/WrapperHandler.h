@@ -8,6 +8,8 @@ class WrapperHandler
 {
 public:
 	static std::vector<std::string> ParseMessage(std::string& Buffer, const std::string &newData);
+	static std::string Wrap(std::string Buffer);
+	static void ReplaceWord(std::string& text, std::string targetWord, std::string resultWord);
 };
 
 //Wrapperhandler will handle raw data from the TCP connection and unprocessed data from the screenn.
