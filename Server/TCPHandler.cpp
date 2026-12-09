@@ -183,6 +183,7 @@ DWORD WINAPI TCPHandler::RecvThread(LPVOID arg)
 
 	LOG_INFO("New thread created for SessionIndex:%d, ThreadID:%lu",
 		SessionIndex, GetCurrentThreadId());
+	SendWelcomeText(SessionIndex, pThis);
 
 	while (true)
 	{
@@ -276,4 +277,24 @@ std::vector<SOCKET> TCPHandler::CollectIDs() {
 	LeaveCriticalSection(&m_csSessionList);
 	return idArray;
 
+}
+
+SOCKET TCPHandler::GetSocket(int SessionIndex) const {
+	if (SessionIndex >= MAX_SESSION_LIMIT || SessionIndex < 0)
+		return INVALID_SOCKET;
+	return m_SessionList[SessionIndex].Socket;
+}
+
+void TCPHandler::SendWelcomeText(int SessionIndex, TCPHandler* pThis) {
+	std::string WelcomeMessage = "WELCOMEMSG Welcome to Server! ID: ";
+	std::string WelcomeOthersMessage = "WELCOMEOTHERSMSG User ";
+
+	WelcomeMessage.append(std::to_string((int)pThis->m_SessionList[SessionIndex].Socket));
+	WelcomeMessage = WrapperHandler::Wrap(WelcomeMessage);
+
+	
+	WelcomeOthersMessage.append(std::to_string((int)pThis->m_SessionList[SessionIndex].Socket) + " has joined!");
+	WelcomeOthersMessage = WrapperHandler::Wrap(WelcomeOthersMessage);
+	pThis->SendToTarget(SessionIndex, WelcomeMessage);
+	pThis->SendToAll(SessionIndex, WelcomeOthersMessage);
 }

@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 #include "CommandDictionary.h"
-
+#include <vector>
 
 class TCPHandler;
 class WrapperHandler;

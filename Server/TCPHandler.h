@@ -20,6 +20,7 @@
 #define DEFAULT_BUFLEN 1024
 #define DEFAULT_PORT 7890
 #define MAX_SESSION_LIMIT 100
+#define SELECT_ALL -1
 
 class TCPHandler
 {
@@ -61,6 +62,7 @@ private:
 	void CloseSession(int SessionIndex);
 	static DWORD WINAPI RecvThread(LPVOID arg);
 	void ResetSession(int SessionIndex);
+	static void SendWelcomeText(int SessionIndex, TCPHandler* pThis);
 
 public:
 
@@ -73,6 +75,7 @@ public:
 	void SendToTarget(int SessionIndex, std::string message);
 	void SendToAll(int SessionIndex, std::string message);
 	std::vector<SOCKET> CollectIDs();
+	SOCKET GetSocket(int SessionIndex) const;
 
 
 };

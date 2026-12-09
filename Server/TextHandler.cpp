@@ -22,16 +22,36 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 
 	switch (enumCommand) {
 	case CommandDictionary::Commands::Chat:
-		if (Packet.empty())
 		{
-			LOG_WARN("Empty Chat Command used");
-			return;
+			if (Packet.empty())
+			{
+				LOG_WARN("Empty Chat Command used");
+				return;
+			}
+			LOG_INFO("Chat Command used");
+			std::string Buffer = Packet;
+			SOCKET targetSocket = handler->GetSocket(sessionIndex);
+			Buffer.insert(0, "CHAT " + std::to_string((int)targetSocket) + " ");
+			Buffer = WrapperHandler::Wrap(Buffer);
+			handler->SendToAll(SELECT_ALL, Buffer);
+			break;
 		}
-		LOG_INFO("Chat Command used");
-		break;
 	case CommandDictionary::Commands::UserList:
-		LOG_INFO("UserList Command used");
-		break;
+
+		{
+			LOG_INFO("UserList Command used");
+			std::vector<SOCKET> socketList = handler->CollectIDs();
+			std::string Buffer = std::to_string(socketList.size());
+
+			for (auto& socket : socketList) {
+				Buffer.append(" " + std::to_string((int)socket));
+			}
+			Buffer.insert(0, "USERLIST ");
+			Buffer = WrapperHandler::Wrap(Buffer);
+			handler->SendToTarget(sessionIndex, Buffer);
+			break;
+		}
+
 	case CommandDictionary::Commands::Quit:
 		LOG_INFO("Quit Command used");
 		break;
