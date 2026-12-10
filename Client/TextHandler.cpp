@@ -62,8 +62,13 @@ bool TextHandler::ParseCommand(std::string& Packet, TCPHandler* pThis)
 			return true;
 		}
 		std::string Buffer = WrapperHandler::Wrap("QUIT");
-		pThis->SetRun(false);
-		return pThis->SendData(Buffer.c_str(), (int)Buffer.size());
+		HANDLE Thread = pThis->GetThread();
+		bool status = pThis->SendData(Buffer.c_str(), (int)Buffer.size());
+		if (NULL != Thread)
+		{
+			WaitForSingleObject(Thread, 1000);
+		}
+		return status;
 	}
 
 	default:

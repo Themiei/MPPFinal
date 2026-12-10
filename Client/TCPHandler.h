@@ -41,5 +41,6 @@ public:
 	bool IsRunning();
 	bool SendData(const char* data, int length);
 	void SetRun(bool runStatus);
+	HANDLE GetThread() const;
 };
 

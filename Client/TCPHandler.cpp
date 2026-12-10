@@ -123,7 +123,13 @@ DWORD WINAPI TCPHandler::RecvThread(LPVOID arg) {
 		std::string newRecvData(RecvBuffer, RecvResult);
 		std::vector<std::string> Packets = WrapperHandler::ParseMessage(pThis->messageBuffer, newRecvData);
 		for (auto& packet : Packets) {
+
 			LOG_INFO("Received: %s", packet.c_str());
+			if (packet == "QUIT \"SUCCESS\"")
+			{
+				pThis->SetRun(false);
+				return 0;
+			}
 		}
 		
 	}
@@ -146,4 +152,8 @@ bool TCPHandler::SendData(const char* data, int length) {
 void TCPHandler::SetRun(bool runStatus) {
 	isRunning = runStatus;
 	return;
+}
+
+HANDLE TCPHandler::GetThread() const {
+	return m_hThread;
 }
