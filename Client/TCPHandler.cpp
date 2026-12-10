@@ -124,7 +124,7 @@ DWORD WINAPI TCPHandler::RecvThread(LPVOID arg) {
 		std::vector<std::string> Packets = WrapperHandler::ParseMessage(pThis->messageBuffer, newRecvData);
 		for (auto& packet : Packets) {
 
-			LOG_INFO("Received: %s", packet.c_str());
+			LOG_INFO("Received: %s", TextHandler::ParseText(packet).c_str());
 			if (packet == "QUIT \"SUCCESS\"")
 			{
 				pThis->SetRun(false);

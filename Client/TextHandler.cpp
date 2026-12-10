@@ -82,3 +82,138 @@ bool TextHandler::ParseCommand(std::string& Packet, TCPHandler* pThis)
 
 
 }
+
+std::string TextHandler::ParseText(std::string Packet) {
+	size_t commandSize = Packet.find_first_of(" ");
+	std::string command = Packet.substr(0, commandSize);
+	if (commandSize == std::string::npos)
+		Packet.clear();
+	else
+		Packet.erase(0, commandSize + 1);
+
+	if (command == "WELCOMEMSG") {
+		
+		std::string Message = OpenText(Packet);
+
+		return Message;
+	}
+	else if (command == "WELCOMEINFO") {
+
+		size_t userSize = Packet.find_first_of(" ");
+		std::string userAmt = Packet.substr(0, userSize);
+		if (commandSize == std::string::npos)
+			Packet.clear();
+		else
+			Packet.erase(0, commandSize + 1);
+
+		std::vector<std::string> tokens;
+		size_t users = Packet.find(" ");
+		size_t start = 0;
+		while (users != std::string::npos) {
+			tokens.push_back(Packet.substr(start, users - start));
+			start = users + 1;
+			users = Packet.find(" ", start);
+		}
+
+		tokens.push_back(Packet.substr(start));
+		
+		std::string Message = userAmt + " other users online:";
+		for (auto& token : tokens) {
+			Message.append(" " + token);
+		}
+
+		return Message;
+	}
+	else if (command == "CHAT") {
+		
+		size_t senderIDSize = Packet.find_first_of(" ");
+		std::string senderIDString = Packet.substr(0, senderIDSize);
+
+		if (Packet[0] == '"')
+		{
+			std::string Message = OpenText(Packet);
+
+			if (Message == "FAIL EMPTYMESSAGE")
+			{
+				return "Chat failed: empty message";
+			}
+			else
+			{
+				return "Invalid Text Received";
+			}
+		}
+
+
+		std::string Message = OpenText(Packet);
+		std::string Info = "[";
+		Info.append(senderIDString + "]: ");
+		Message.insert(0, Info);
+
+		return Message;
+	}
+	else if (command == "WHISPER") {
+
+		size_t senderIDSize = Packet.find_first_of(" ");
+		std::string senderIDString = Packet.substr(0, senderIDSize);
+
+		if (Packet[0] == '"')
+		{
+			
+			std::string Message = OpenText(Packet);
+			
+
+			if (Message == "SUCCESS")
+			{
+				return "Whisper sent";
+			}
+			else if(Message == "FAIL INVALIDID")
+			{
+				return "No user with that ID";
+			} 
+			else if(Message == "ERROR")
+			{
+				return "Whisper Failed";
+			}
+			else
+			{
+				return "Invalid Text Received";
+			}
+		}
+
+		std::string Message = OpenText(Packet);
+
+		size_t recieverIDSize = Packet.find_first_of(" ");
+		Packet.erase(0, senderIDSize + 1);
+		Packet.erase(0, recieverIDSize + 1);
+
+		std::string Info = "Whisper from ";
+		Info.append(senderIDString + ": ");
+		Message.insert(0, Info);
+
+		return Message;
+	}
+	else if (command == "USERLIST") {
+
+	}
+	else if (command == "QUIT") {
+
+	}
+	else if (command == "DISCONNECT") {
+
+	}
+
+}
+
+std::string TextHandler::OpenText(std::string Packet) {
+	size_t startMessage = Packet.find_first_of("\"");
+	size_t endMessage = Packet.find_last_of("\"");
+
+	if (startMessage == std::string::npos || endMessage == std::string::npos)
+		return "Invalid Text Received";
+	if (startMessage == endMessage)
+		return "Empty Text Recieved";
+
+	std::string Message = Packet.substr(startMessage + 1, endMessage - (startMessage + 1));
+
+	return Message;
+}
