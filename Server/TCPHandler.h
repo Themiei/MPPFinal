@@ -63,6 +63,8 @@ private:
 	static DWORD WINAPI RecvThread(LPVOID arg);
 	void ResetSession(int SessionIndex);
 	static void SendWelcomeText(int SessionIndex, TCPHandler* pThis);
+	static void SendQuitMessage(int SessionIndex, TCPHandler* pThis);
+	static void SendDisconnectMessage(int SessionIndex, TCPHandler* pThis);
 
 public:
 

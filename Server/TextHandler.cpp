@@ -53,8 +53,11 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 		}
 
 	case CommandDictionary::Commands::Quit:
-		LOG_INFO("Quit Command used");
-		break;
+		{
+			LOG_INFO("Quit Command used");
+			break;
+		}
+		
 	case CommandDictionary::Commands::Whisper:
 		LOG_INFO("Whisper Command used");
 		break;

@@ -192,11 +192,13 @@ DWORD WINAPI TCPHandler::RecvThread(LPVOID arg)
 		if (0 == RecvResult)
 		{
 			LOG_INFO("Client closed the connection");
+			SendQuitMessage(SessionIndex, pThis);
 			break;
 		}
 		if (SOCKET_ERROR == RecvResult)
 		{
 			LOG_INFO("Recv failed: %d", WSAGetLastError());
+			SendDisconnectMessage(SessionIndex, pThis);
 			break;
 		}
 		std::string newRecvData(RecvBuffer, RecvResult);
@@ -297,4 +299,20 @@ void TCPHandler::SendWelcomeText(int SessionIndex, TCPHandler* pThis) {
 	WelcomeOthersMessage = WrapperHandler::Wrap(WelcomeOthersMessage);
 	pThis->SendToTarget(SessionIndex, WelcomeMessage);
 	pThis->SendToAll(SessionIndex, WelcomeOthersMessage);
+}
+
+void TCPHandler::SendQuitMessage(int SessionIndex, TCPHandler* pThis) {
+	SOCKET targetSocket = pThis->GetSocket(SessionIndex);
+	std::string Buffer = "QUIT User " + std::to_string((int)targetSocket) + " has left the chat.";
+	Buffer = WrapperHandler::Wrap(Buffer);
+	pThis->SendToAll(SessionIndex, Buffer);
+	return;
+}
+
+void TCPHandler::SendDisconnectMessage(int SessionIndex, TCPHandler* pThis) {
+	SOCKET targetSocket = pThis->GetSocket(SessionIndex);
+	std::string Buffer = "DISCONNECT User " + std::to_string((int)targetSocket) + " has disconnected.";
+	Buffer = WrapperHandler::Wrap(Buffer);
+	pThis->SendToAll(SessionIndex, Buffer);
+	return;
 }
