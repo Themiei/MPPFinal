@@ -12,7 +12,8 @@
 #include <atomic>
 
 #include "Logger.h"
-
+#include "TextHandler.h"
+#include "WrapperHandler.h"
 
 #pragma comment(lib, "Ws2_32.lib")
 
@@ -26,10 +27,11 @@ class TCPHandler
 	HANDLE m_hThread = 0;
 	DWORD m_ThreadID = 0;
 	int m_SessionID = 0;
+	std::string messageBuffer;
 	std::atomic<bool> isRunning = false;
 
 	static DWORD WINAPI RecvThread(LPVOID arg);
-	bool SendData(const char* data, int length);
+
 
 public:
 	bool Start();
@@ -37,6 +39,7 @@ public:
 	void End();
 
 	bool IsRunning();
-
+	bool SendData(const char* data, int length);
+	void SetRun(bool runStatus);
 };
 

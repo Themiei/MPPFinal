@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 
+
 bool TCPHandler::Start() {
 
 	WSAData wsaData;
@@ -67,7 +68,7 @@ void TCPHandler::Run() {
 		return;
 	}
 
-	bool Success = SendData(input.c_str(), (int)input.length());
+	bool Success = TextHandler::ParseCommand(input, this);
 
 	if(!Success)
 	{
@@ -97,6 +98,7 @@ bool TCPHandler::IsRunning() {
 DWORD WINAPI TCPHandler::RecvThread(LPVOID arg) {
 
 	TCPHandler* pThis = (TCPHandler*)arg;
+
 	char RecvBuffer[DEFAULT_BUFLEN];
 	int RecvResult;
 
@@ -118,9 +120,12 @@ DWORD WINAPI TCPHandler::RecvThread(LPVOID arg) {
 
 			break;
 		}
-
-		RecvBuffer[RecvResult] = '\0';
-		LOG_INFO("Received: %s", RecvBuffer);
+		std::string newRecvData(RecvBuffer, RecvResult);
+		std::vector<std::string> Packets = WrapperHandler::ParseMessage(pThis->messageBuffer, newRecvData);
+		for (auto& packet : Packets) {
+			LOG_INFO("Received: %s", packet.c_str());
+		}
+		
 	}
 	return 0;
 }
@@ -136,4 +141,9 @@ bool TCPHandler::SendData(const char* data, int length) {
 
 	LOG_INFO("Bytes sent: %d", Result);
 	return true;
+}
+
+void TCPHandler::SetRun(bool runStatus) {
+	isRunning = runStatus;
+	return;
 }

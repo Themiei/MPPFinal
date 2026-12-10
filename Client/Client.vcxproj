@@ -139,7 +139,6 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="CommandDictionary.cpp" />
     <ClCompile Include="Logger.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="TCPHandler.cpp" />
@@ -147,7 +146,6 @@
     <ClCompile Include="WrapperHandler.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="CommandDictionary.h" />
     <ClInclude Include="Logger.h" />
     <ClInclude Include="TCPHandler.h" />
     <ClInclude Include="TextHandler.h" />

@@ -208,7 +208,7 @@ DWORD WINAPI TCPHandler::RecvThread(LPVOID arg)
 		for (auto& Packet : Packets)
 		{
 			TextHandler::ParseCommand(Packet, pThis, SessionIndex);
-			LOG_INFO("Message Recieved from server, %s", Packet.c_str());
+			LOG_INFO("Message Recieved from client, %s", Packet.c_str());
 
 			
 		}
