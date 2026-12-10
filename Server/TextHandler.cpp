@@ -26,10 +26,11 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 			if (Packet.empty())
 			{
 				LOG_WARN("Empty Chat Command used");
+				handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("CHAT \"FAIL EMPTYMESSAGE\""));
 				return;
 			}
 			LOG_INFO("Chat Command used");
-			std::string Buffer = Packet;
+			std::string Buffer = "\"" + Packet + "\"";
 			SOCKET targetSocket = handler->GetSocket(sessionIndex);
 			Buffer.insert(0, "CHAT " + std::to_string((int)targetSocket) + " ");
 			Buffer = WrapperHandler::Wrap(Buffer);
@@ -55,6 +56,7 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 	case CommandDictionary::Commands::Quit:
 		{
 			LOG_INFO("Quit Command used");
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("QUIT \"SUCCESS\""));
 			break;
 		}
 		
@@ -65,7 +67,7 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 
 		if (socketSize == std::string::npos)
 		{
-			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER FAIL ERROR"));
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER \"ERROR\""));
 			return;
 		}
 
@@ -74,7 +76,7 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 			address = std::stoi(Packet.substr(0, socketSize));
 		}
 		catch (const std::exception& e) {
-			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER FAIL ERROR"));
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER \"ERROR\""));
 			return;
 		}
 		
@@ -86,29 +88,29 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 
 		if (targetIndex == -1)
 		{
-			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER FAIL INVALIDID"));
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER \"FAIL INVALIDID\""));
 			return;
 		}
 
 		if (targetIndex == sessionIndex) 
 		{
-			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER FAIL ID SAME AS SELF"));
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER \"FAIL ID SAME AS SELF\""));
 			return;
 		}
 
 		Packet.erase(0, socketSize + 1);
 
 		if (Packet.empty()) {
-			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER FAIL NO BODY"));
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER \"FAIL NO BODY\""));
 			return;
 		}
 
-		std::string Buffer = Packet;
+		std::string Buffer = "\"" + Packet + "\"";
 		SOCKET originSocket = handler->GetSocket(sessionIndex);
-		Buffer.insert(0, "WHISPER " + std::to_string((int)originSocket)+ " ");
+		Buffer.insert(0, "WHISPER " + std::to_string((int)originSocket) + " " + std::to_string(handler->GetSocket((int)targetIndex)) + " ");
 		Buffer = WrapperHandler::Wrap(Buffer);
 		handler->SendToTarget(targetIndex, Buffer);
-		handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER SUCCESS"));
+		handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER \"SUCCESS\""));
 		return;
 	}
 

@@ -288,22 +288,32 @@ SOCKET TCPHandler::GetSocket(int SessionIndex) const {
 }
 
 void TCPHandler::SendWelcomeText(int SessionIndex, TCPHandler* pThis) {
-	std::string WelcomeMessage = "WELCOMEMSG Welcome to Server! ID: ";
-	std::string WelcomeOthersMessage = "WELCOMEOTHERSMSG User ";
+	std::string WelcomeMessage = "WELCOMEMSG \"Welcome to Server! Your ID is ";
+	std::string WelcomeOthersMessage = "WELCOMEMSG \"New Connection! ";
 
-	WelcomeMessage.append(std::to_string((int)pThis->m_SessionList[SessionIndex].Socket));
+	WelcomeMessage.append(std::to_string((int)pThis->m_SessionList[SessionIndex].Socket) + "\"");
 	WelcomeMessage = WrapperHandler::Wrap(WelcomeMessage);
 
 	
-	WelcomeOthersMessage.append(std::to_string((int)pThis->m_SessionList[SessionIndex].Socket) + " has joined!");
+	WelcomeOthersMessage.append(std::to_string((int)pThis->m_SessionList[SessionIndex].Socket) + "\"");
 	WelcomeOthersMessage = WrapperHandler::Wrap(WelcomeOthersMessage);
 	pThis->SendToTarget(SessionIndex, WelcomeMessage);
 	pThis->SendToAll(SessionIndex, WelcomeOthersMessage);
+
+	std::string WelcomeInfo = "WELCOMEINFO ";
+	std::vector<SOCKET> socketList = pThis->CollectIDs();
+	WelcomeInfo.append(std::to_string(socketList.size() - 1));
+	for (auto& socket : socketList) {
+		if (pThis->GetSessionIndex(socket) == SessionIndex)
+			continue;
+		WelcomeInfo.append(" " + std::to_string((int)socket));
+	}
+	pThis->SendToTarget(SessionIndex, WrapperHandler::Wrap(WelcomeInfo));
 }
 
 void TCPHandler::SendQuitMessage(int SessionIndex, TCPHandler* pThis) {
 	SOCKET targetSocket = pThis->GetSocket(SessionIndex);
-	std::string Buffer = "QUIT User " + std::to_string((int)targetSocket) + " has left the chat.";
+	std::string Buffer = "QUIT " + std::to_string((int)targetSocket);
 	Buffer = WrapperHandler::Wrap(Buffer);
 	pThis->SendToAll(SessionIndex, Buffer);
 	return;
