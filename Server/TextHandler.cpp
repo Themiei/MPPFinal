@@ -86,15 +86,29 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 
 		if (targetIndex == -1)
 		{
-			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("FAIL INVALIDID"));
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER FAIL INVALIDID"));
+			return;
+		}
+
+		if (targetIndex == sessionIndex) 
+		{
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER FAIL ID SAME AS SELF"));
 			return;
 		}
 
 		Packet.erase(0, socketSize + 1);
+
+		if (Packet.empty()) {
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER FAIL NO BODY"));
+			return;
+		}
+
 		std::string Buffer = Packet;
-		Buffer.insert(0, "WHISPER ");
+		SOCKET originSocket = handler->GetSocket(sessionIndex);
+		Buffer.insert(0, "WHISPER " + std::to_string((int)originSocket)+ " ");
 		Buffer = WrapperHandler::Wrap(Buffer);
 		handler->SendToTarget(targetIndex, Buffer);
+		handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER SUCCESS"));
 		return;
 	}
 
