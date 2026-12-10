@@ -315,4 +315,17 @@ void TCPHandler::SendDisconnectMessage(int SessionIndex, TCPHandler* pThis) {
 	Buffer = WrapperHandler::Wrap(Buffer);
 	pThis->SendToAll(SessionIndex, Buffer);
 	return;
+} 
+
+int TCPHandler::GetSessionIndex(SOCKET targetSocket) const{
+	if (targetSocket == INVALID_SOCKET)
+		return -1;
+	size_t i = 0;
+	for (auto& socket : m_SessionList) {
+		if (socket.Socket == targetSocket)
+			return i;
+		i++;
+	}
+
+	return -1;
 }

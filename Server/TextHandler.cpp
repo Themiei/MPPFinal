@@ -59,7 +59,45 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 		}
 		
 	case CommandDictionary::Commands::Whisper:
+	{
 		LOG_INFO("Whisper Command used");
+		size_t socketSize = Packet.find_first_of(" ");
+
+		if (socketSize == std::string::npos)
+		{
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER FAIL ERROR"));
+			return;
+		}
+
+		int address = 0;
+		try {
+			address = std::stoi(Packet.substr(0, socketSize));
+		}
+		catch (const std::exception& e) {
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("WHISPER FAIL ERROR"));
+			return;
+		}
+		
+
+		
+
+		
+		int targetIndex = handler->GetSessionIndex((SOCKET)address);
+
+		if (targetIndex == -1)
+		{
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("FAIL INVALIDID"));
+			return;
+		}
+
+		Packet.erase(0, socketSize + 1);
+		std::string Buffer = Packet;
+		Buffer.insert(0, "WHISPER ");
+		Buffer = WrapperHandler::Wrap(Buffer);
+		handler->SendToTarget(targetIndex, Buffer);
+		return;
+	}
+
 		break;
 	case CommandDictionary::Commands::Help:
 		{

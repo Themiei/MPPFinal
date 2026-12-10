@@ -78,6 +78,7 @@ public:
 	void SendToAll(int SessionIndex, std::string message);
 	std::vector<SOCKET> CollectIDs();
 	SOCKET GetSocket(int SessionIndex) const;
+	int GetSessionIndex(SOCKET socket) const;
 
 
 };
