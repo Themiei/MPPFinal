@@ -141,8 +141,8 @@ int TCPHandler::AddSession(SOCKET NewSocket, const char* IPAddress)
 		if (INVALID_SOCKET == m_SessionList[i].Socket)
 		{
 			m_SessionList[i].Socket = NewSocket;
-			strcpy_s(m_SessionList[i].IPAddress,
-				sizeof(m_SessionList[i].IPAddress), IPAddress);
+			m_SessionList[i].RoomTag = "Lobby";
+			strcpy_s(m_SessionList[i].IPAddress, sizeof(m_SessionList[i].IPAddress), IPAddress);
 			Found = i;
 			break;
 
@@ -157,6 +157,7 @@ void TCPHandler::CloseSession(int SessionIndex)
 {
 	EnterCriticalSection(&m_csSessionList);
 	Session* SessionInfo = &m_SessionList[SessionIndex];
+	m_SessionList[SessionIndex].RoomTag.clear();
 	LOG_INFO("Connection closed. SessionIndex:%d, ThreadID:%lu",
 		SessionIndex, SessionInfo->dwThreadID);
 

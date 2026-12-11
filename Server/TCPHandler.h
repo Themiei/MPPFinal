@@ -40,6 +40,7 @@ private:
 		DWORD dwThreadID;
 		RecvData Data;
 		std::string MessageRecv;
+		std::string RoomTag;
 	}
 
 
