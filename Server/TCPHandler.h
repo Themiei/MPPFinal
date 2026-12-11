@@ -66,6 +66,7 @@ private:
 	static void SendWelcomeText(int SessionIndex, TCPHandler* pThis);
 	static void SendQuitMessage(int SessionIndex, TCPHandler* pThis);
 	static void SendDisconnectMessage(int SessionIndex, TCPHandler* pThis);
+	
 
 public:
 
@@ -77,6 +78,7 @@ public:
 
 	void SendToTarget(int SessionIndex, std::string message);
 	void SendToAll(int SessionIndex, std::string message);
+	void SendToRoom(int SessionIndex, std::string message, bool includeSender);
 	std::vector<SOCKET> CollectIDs();
 	SOCKET GetSocket(int SessionIndex) const;
 	int GetSessionIndex(SOCKET socket) const;

@@ -340,3 +340,22 @@ int TCPHandler::GetSessionIndex(SOCKET targetSocket) const{
 
 	return -1;
 }
+
+void TCPHandler::SendToRoom(int SessionIndex, std::string message, bool includeSender) {
+	if (SessionIndex >= MAX_SESSION_LIMIT || SessionIndex <= -1)
+		return;
+	EnterCriticalSection(&m_csSessionList);
+	for (int i = 0; i < MAX_SESSION_LIMIT; i++) {
+		if (m_SessionList[i].Socket == INVALID_SOCKET)
+			continue;
+		if (m_SessionList[i].RoomTag != m_SessionList[SessionIndex].RoomTag)
+			continue;
+		if (i == SessionIndex && !includeSender)
+			continue;
+		if (SOCKET_ERROR == send(m_SessionList[i].Socket, message.c_str(), (int)message.length(), 0))
+		{
+			LOG_ERROR("Send failed: %d", WSAGetLastError());
+		}
+	}
+	LeaveCriticalSection(&m_csSessionList);
+}

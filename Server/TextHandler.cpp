@@ -34,7 +34,7 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 			SOCKET targetSocket = handler->GetSocket(sessionIndex);
 			Buffer.insert(0, "CHAT " + std::to_string((int)targetSocket) + " ");
 			Buffer = WrapperHandler::Wrap(Buffer);
-			handler->SendToAll(SELECT_ALL, Buffer);
+			handler->SendToRoom(sessionIndex, Buffer, true);
 			break;
 		}
 	case CommandDictionary::Commands::UserList:
