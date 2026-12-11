@@ -45,10 +45,3 @@ x86/
 *.tlog
 *.log
 *.user
-<<<<<<< HEAD
-
-enc_temp_folder/
-
-.claude/
-=======
->>>>>>> parent of 317d369 (updated ignore)
