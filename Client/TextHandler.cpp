@@ -97,14 +97,14 @@ std::string TextHandler::ParseText(std::string Packet) {
 
 		return Message;
 	}
-	else if (command == "WELCOMEINFO") {
+	else if (command == "WELCOMEINFO" || command == "USERLIST") {
 
 		size_t userSize = Packet.find_first_of(" ");
 		std::string userAmt = Packet.substr(0, userSize);
-		if (commandSize == std::string::npos)
+		if (userSize == std::string::npos)
 			Packet.clear();
 		else
-			Packet.erase(0, commandSize + 1);
+			Packet.erase(0, userSize + 1);
 
 		std::vector<std::string> tokens;
 		size_t users = Packet.find(" ");
@@ -116,8 +116,11 @@ std::string TextHandler::ParseText(std::string Packet) {
 		}
 
 		tokens.push_back(Packet.substr(start));
-		
-		std::string Message = userAmt + " other users online:";
+		std::string Message;
+		if(command == "USERLIST")
+			Message = userAmt + " users online:";
+		else
+			Message = userAmt + " other users online:";
 		for (auto& token : tokens) {
 			Message.append(" " + token);
 		}
@@ -192,14 +195,23 @@ std::string TextHandler::ParseText(std::string Packet) {
 
 		return Message;
 	}
-	else if (command == "USERLIST") {
-
-	}
 	else if (command == "QUIT") {
-
+		if (Packet[0] == '"')
+		{
+			return "Quit Success";
+		}
+		std::string Message = "User " + Packet;
+		Message.append(" has left");
+		return Message;
 	}
 	else if (command == "DISCONNECT") {
-
+		return Packet;
+	}
+	else if (command == "HELP") {
+		return OpenText(Packet);
+	}
+	else{
+		return "Unknown Command Received";
 	}
 
 }
