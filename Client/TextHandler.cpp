@@ -177,9 +177,17 @@ std::string TextHandler::ParseText(std::string Packet) {
 			{
 				return "Whisper Failed";
 			}
+			else if(Message == "FAIL ID SAME AS SELF")
+			{
+				return "Tried to message self";
+			}
+			else if (Message == "FAIL NO BODY")
+			{
+				return "No message typed for whisper";
+			}
 			else
 			{
-				return "Invalid Text Received";
+				return "Invalid text received";
 			}
 		}
 
