@@ -13,7 +13,8 @@ public:
 		UserList,
 		Quit,
 		Whisper,
-		Chat
+		Chat,
+		Join
 	};
 	
 	struct CommandList {

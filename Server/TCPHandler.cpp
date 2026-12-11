@@ -359,3 +359,48 @@ void TCPHandler::SendToRoom(int SessionIndex, std::string message, bool includeS
 	}
 	LeaveCriticalSection(&m_csSessionList);
 }
+
+std::string TCPHandler::JoinRoom(int SessionIndex, std::string RoomTag) {
+
+	if (SessionIndex >= MAX_SESSION_LIMIT || SessionIndex <= -1)
+		return "ERROR SESSIONINDEX OUT OF INDEX";
+
+	EnterCriticalSection(&m_csSessionList);
+	Session &userSession = m_SessionList[SessionIndex];
+	std::string oldRoom = userSession.RoomTag;
+
+	if (RoomTag == oldRoom)
+	{
+		LOG_ERROR("User tried to join a room that they are already in");
+		LeaveCriticalSection(&m_csSessionList);
+		return "FAIL ALREADYINROOM";
+	}
+
+	std::string leaveString = "LEAVE " + std::to_string((int)userSession.Socket);
+	SendToRoom(SessionIndex, WrapperHandler::Wrap(leaveString), false);
+
+	userSession.RoomTag = RoomTag;
+
+	bool empty = true;
+	for (auto& session : m_SessionList) {
+		if (session.RoomTag == oldRoom)
+		{
+			empty = false;
+			break;
+		}
+	}
+
+	if (empty && oldRoom != "Lobby") {
+		RoomManager::Get().RemoveRoom(oldRoom);
+	}
+
+	if (!RoomManager::Get().LookUpRoom(RoomTag))
+		RoomManager::Get().MakeRoom(RoomTag, SessionIndex);
+
+	std::string joinMessage = "JOIN " + std::to_string((int)userSession.Socket);
+	SendToRoom(SessionIndex, WrapperHandler::Wrap(joinMessage), false);
+
+	LeaveCriticalSection(&m_csSessionList);
+
+	return "SUCCESS";
+}

@@ -116,19 +116,39 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 
 		break;
 	case CommandDictionary::Commands::Help:
-		{
-			LOG_INFO("Help Command used");
+	{
+		LOG_INFO("Help Command used");
 
-			std::string Buffer = dictionary.ReturnDescriptions();
-			Buffer.insert(Buffer.begin(), '"');
-			Buffer.append("\"");
-			Buffer.insert(0, "HELP ");
-			Buffer = WrapperHandler::Wrap(Buffer);
-			handler->SendToTarget(sessionIndex, Buffer);
-			break;
+		std::string Buffer = dictionary.ReturnDescriptions();
+		Buffer.insert(Buffer.begin(), '"');
+		Buffer.append("\"");
+		Buffer.insert(0, "HELP ");
+		Buffer = WrapperHandler::Wrap(Buffer);
+		handler->SendToTarget(sessionIndex, Buffer);
+		break;
+	}
+	case CommandDictionary::Commands::Join:
+	{
+		LOG_INFO("Join Command used");
+
+		if (Packet.empty())
+		{
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("JOIN \"ERROR\""));
+			return;
 		}
+
+
+		std::string status = handler->JoinRoom(sessionIndex, Packet);
+
+		std::string Buffer = "JOIN \"" + status;
+		Buffer.append("\"");
+		Buffer = WrapperHandler::Wrap(Buffer);
+		handler->SendToTarget(sessionIndex, Buffer);
+		break;
+	}
 		
 	}
+
 
 }
 

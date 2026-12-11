@@ -7,6 +7,7 @@ CommandDictionary::CommandDictionary() {
 	commandMap["QUIT"] = { CommandDictionary::Commands::Quit, "Disconnects you from the server", "QUIT"};
 	commandMap["WHISPER"] = { CommandDictionary::Commands::Whisper, "Sends a private message to one user by their ID", "WHISPER [id] [message]" };
 	commandMap["HELP"] = { CommandDictionary::Commands::Help, "Shows this list of commands", "HELP" };
+	commandMap["JOIN"] = { CommandDictionary::Commands::Join, "Joins a room", "JOIN [room]" };
 
 }
 bool CommandDictionary::Lookup(const std::string& name, Commands& out) {
