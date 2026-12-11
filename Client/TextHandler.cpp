@@ -70,6 +70,20 @@ bool TextHandler::ParseCommand(std::string& Packet, TCPHandler* pThis)
 		}
 		return status;
 	}
+	case 'j':
+	{
+		size_t commandWord = Packet.find_first_of(" ");
+		if (commandWord != 1)
+		{
+			LOG_ERROR("Invalid Command");
+			return true;
+		}
+		Packet.erase(0, commandWord + 1);
+		std::string Buffer = Packet;
+		Buffer.insert(0, "JOIN ");
+		Buffer = WrapperHandler::Wrap(Buffer);
+		return pThis->SendData(Buffer.c_str(), (int)Buffer.size());
+	}
 
 	default:
 	{
@@ -218,7 +232,50 @@ std::string TextHandler::ParseText(std::string Packet) {
 	else if (command == "HELP") {
 		return OpenText(Packet);
 	}
-	else{
+	else if (command == "JOIN") {
+
+		size_t senderIDSize = Packet.find_first_of(" ");
+		std::string senderIDString = Packet.substr(0, senderIDSize);
+
+		if (Packet[0] == '"')
+		{
+
+			std::string Message = OpenText(Packet);
+
+
+			if (Message == "SUCCESS")
+			{
+				return "Join Sent";
+			}
+			else if (Message == "FAIL ALREADYINROOM")
+			{
+				return "You cannot join a room you are already in";
+			}
+			else if (Message == "ERROR SESSIONINDEX OUT OF INDEX")
+			{
+				return "Session Index is invalid";
+			}
+			else if (Message == "ERROR")
+			{
+				return "Room name missing";
+			}
+			else
+			{
+				return "Invalid text received";
+			}
+		}
+
+		std::string Message = "User " + Packet;
+		Message.append(" has joined the room");
+		return Message;
+
+	}
+	else if (command == "LEAVE") {
+		std::string Message = "User " + Packet;
+		Message.append(" has left the room");
+		return Message;
+	}
+	else {
 		return "Unknown Command Received";
 	}
 
