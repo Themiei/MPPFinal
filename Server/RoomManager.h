@@ -1,5 +1,30 @@
 #pragma once
+#include <string>
+#include <map>
+#include "Logger.h"
+
+#define INVALID_ID -1
+
 class RoomManager
 {
+	struct RoomInfo {
+		int masterSessionIndex;
+		
+	};
+
+	RoomManager();
+
+	std::map<std::string, RoomInfo> RoomMap;
+
+public:
+	static RoomManager& Get() {
+		static RoomManager instance;
+		return instance;
+	}
+
+	bool LookUpRoom(std::string RoomTag);
+	bool MakeRoom(std::string RoomTag, int sessionIndex);
+	bool RemoveRoom(std::string RoomTag);
+	int GetOwner(std::string RoomTag);
 };
 
