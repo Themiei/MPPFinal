@@ -177,7 +177,40 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 		break;
 
 	}
+	case CommandDictionary::Commands::Kick:
+	{
+		LOG_INFO("Kick Command used");
 
+		
+
+		if (Packet.empty())
+		{
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("KICK \"ERROR\""));
+			return;
+		}
+
+		int user = 0;
+		try {
+			user = std::stoi(Packet.substr(0, Packet.size()));
+		}
+		catch (const std::exception& e) {
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("KICK \"ERROR\""));
+			return;
+		}
+
+		int targetIndex = handler->GetSessionIndex((SOCKET)user);
+
+		if (user == INVALID_SOCKET)
+		{
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("KICK FAIL USERNOTFOUND"));
+			return;
+		}
+		
+		std::string status = handler->KickUser(sessionIndex, targetIndex);
+		std::string Buffer = "KICK \"" + status + "\"";
+		Buffer = WrapperHandler::Wrap(Buffer);
+		handler->SendToTarget(sessionIndex, Buffer);
+	}
 	}
 
 

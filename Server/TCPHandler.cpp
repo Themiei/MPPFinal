@@ -471,3 +471,51 @@ std::string TCPHandler::SetRoomPassword(int SessionIndex, std::string NewPasswor
 	LeaveCriticalSection(&m_csSessionList);
 	return "SUCCESS";
 }
+
+std::string TCPHandler::KickUser(int SessionIndex, int user) {
+	if (SessionIndex >= MAX_SESSION_LIMIT || SessionIndex <= -1)
+		return "ERROR SESSIONINDEX OUT OF INDEX";
+	if (user >= MAX_SESSION_LIMIT || user <= -1)
+		return "ERROR USER OUT OF INDEX";
+
+	EnterCriticalSection(&m_csSessionList);
+	RoomManager& roomHandle = RoomManager::Get();
+	Session& userSession = m_SessionList[SessionIndex];
+	Session& kickedSession = m_SessionList[user];
+
+	if (SessionIndex == user) {
+		LeaveCriticalSection(&m_csSessionList);
+		return "FAIL SAMEUSER";
+	}
+
+	if (kickedSession.Socket == INVALID_SOCKET)
+	{
+		LeaveCriticalSection(&m_csSessionList);
+		return "FAIL INVALIDID";
+	}
+
+	std::string userTag = userSession.RoomTag;
+	std::string kickedTag = kickedSession.RoomTag;
+
+	if (userTag != kickedTag)
+	{
+		LeaveCriticalSection(&m_csSessionList);
+		return "FAIL USERNOTINROOM";
+	}
+
+	if (roomHandle.GetOwner(userTag) != SessionIndex)
+	{
+		LeaveCriticalSection(&m_csSessionList);
+		return "FAIL NOTROOMMASTER";
+	}
+
+	std::string Message = "KICK SELF";
+	SendToTarget(user, WrapperHandler::Wrap(Message));
+	JoinRoom(user, "Lobby", "");
+
+	std::string Buffer = "KICK " + std::to_string(GetSocket(user));
+	SendToRoom(SessionIndex, WrapperHandler::Wrap(Buffer), true);
+
+	LeaveCriticalSection(&m_csSessionList);
+	return "SUCCESS";
+}

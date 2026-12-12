@@ -9,6 +9,7 @@ CommandDictionary::CommandDictionary() {
 	commandMap["HELP"] = { CommandDictionary::Commands::Help, "Shows this list of commands", "HELP" };
 	commandMap["JOIN"] = { CommandDictionary::Commands::Join, "Joins a room", "JOIN [room]" };
 	commandMap["PASS"] = { CommandDictionary::Commands::Pass, "If a room master, sets a password for the room", "PASS [password]" };
+	commandMap["KICK"] = { CommandDictionary::Commands::Kick, "If a room master, kicks user", "KICK [id]" };
 
 }
 bool CommandDictionary::Lookup(const std::string& name, Commands& out) {
