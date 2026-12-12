@@ -14,7 +14,8 @@ public:
 		Quit,
 		Whisper,
 		Chat,
-		Join
+		Join, 
+		Pass
 	};
 	
 	struct CommandList {

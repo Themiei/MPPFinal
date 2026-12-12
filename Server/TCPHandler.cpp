@@ -433,3 +433,27 @@ void TCPHandler::RoomHandOff(int SessionIndex, std::string RoomTag) {
 	return;
 
 }
+
+std::string TCPHandler::SetRoomPassword(int SessionIndex, std::string NewPassword) {
+	if (SessionIndex >= MAX_SESSION_LIMIT || SessionIndex <= -1)
+		return "ERROR SESSIONINDEX OUT OF INDEX";
+
+	EnterCriticalSection(&m_csSessionList);
+	RoomManager& roomHandle = RoomManager::Get();
+	Session& userSession = m_SessionList[SessionIndex];
+	std::string currRoomTag = userSession.RoomTag;
+
+	if (roomHandle.GetOwner(currRoomTag) != SessionIndex)
+	{
+		LeaveCriticalSection(&m_csSessionList);
+		return "FAIL NOTMASTER";
+	}
+
+	roomHandle.SetPassword(currRoomTag, NewPassword);
+
+	std::string Buffer = "PASS CHANGE";
+	SendToRoom(SessionIndex, WrapperHandler::Wrap(Buffer), false);
+
+	LeaveCriticalSection(&m_csSessionList);
+	return "SUCCESS";
+}

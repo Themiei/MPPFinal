@@ -14,6 +14,7 @@ class RoomManager
 
 	RoomManager();
 
+
 	std::map<std::string, RoomInfo> RoomMap;
 
 public:
@@ -29,5 +30,6 @@ public:
 	bool SetOwner(std::string RoomTag, int sessionIndex);
 	bool SetPassword(std::string RoomTag, std::string password);
 	std::string GetPassword(std::string RoomTag);
+
 };
 

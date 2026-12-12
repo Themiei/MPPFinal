@@ -146,7 +146,20 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 		handler->SendToTarget(sessionIndex, Buffer);
 		break;
 	}
-		
+	case CommandDictionary::Commands::Pass:
+	{
+		LOG_INFO("Pass Command used");
+
+		std::string status = handler->SetRoomPassword(sessionIndex, Packet);
+
+		std::string Buffer = "PASS \"" + status;
+		Buffer.append("\"");
+		Buffer = WrapperHandler::Wrap(Buffer);
+		handler->SendToTarget(sessionIndex, Buffer);
+		break;
+
+	}
+
 	}
 
 

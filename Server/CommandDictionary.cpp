@@ -2,12 +2,13 @@
 
 
 CommandDictionary::CommandDictionary() {
-	commandMap["CHAT"] = { CommandDictionary::Commands::Chat, "Sends a message to everyone on the server", "CHAT [message]" };
+	commandMap["CHAT"] = { CommandDictionary::Commands::Chat, "Sends a message to everyone in the room", "CHAT [message]" };
 	commandMap["USERLIST"] = { CommandDictionary::Commands::UserList, "Lists how many users are online and their IDs", "USERLIST" };
 	commandMap["QUIT"] = { CommandDictionary::Commands::Quit, "Disconnects you from the server", "QUIT"};
 	commandMap["WHISPER"] = { CommandDictionary::Commands::Whisper, "Sends a private message to one user by their ID", "WHISPER [id] [message]" };
 	commandMap["HELP"] = { CommandDictionary::Commands::Help, "Shows this list of commands", "HELP" };
 	commandMap["JOIN"] = { CommandDictionary::Commands::Join, "Joins a room", "JOIN [room]" };
+	commandMap["PASS"] = { CommandDictionary::Commands::Pass, "If a room master, sets a password for the room", "PASS [password]" };
 
 }
 bool CommandDictionary::Lookup(const std::string& name, Commands& out) {

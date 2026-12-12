@@ -84,7 +84,7 @@ public:
 	SOCKET GetSocket(int SessionIndex) const;
 	int GetSessionIndex(SOCKET socket) const;
 	void RoomHandOff(int SessionIndex, std::string Roomtag);
-
+	std::string SetRoomPassword(int SessionIndex, std::string NewPassword);
 };
 
 //TCPHandler main purpose is to provide the main loop for listening to the TCP channel and is in charge of actually sending the message out
