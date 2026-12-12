@@ -362,7 +362,7 @@ void TCPHandler::SendToRoom(int SessionIndex, std::string message, bool includeS
 	LeaveCriticalSection(&m_csSessionList);
 }
 
-std::string TCPHandler::JoinRoom(int SessionIndex, std::string RoomTag) {
+std::string TCPHandler::JoinRoom(int SessionIndex, std::string RoomTag, std::string Password) {
 
 	if (SessionIndex >= MAX_SESSION_LIMIT || SessionIndex <= -1)
 		return "ERROR SESSIONINDEX OUT OF INDEX";
@@ -377,6 +377,15 @@ std::string TCPHandler::JoinRoom(int SessionIndex, std::string RoomTag) {
 		LeaveCriticalSection(&m_csSessionList);
 		return "FAIL ALREADYINROOM";
 	}
+	
+
+	bool lookable = RoomManager::Get().LookUpRoom(RoomTag) == true && RoomManager::Get().GetPassword(RoomTag) != Password;
+	if(lookable && RoomManager::Get().GetPassword(RoomTag) != "")
+	{
+		LOG_ERROR("User tried to join with incorrect password");
+		LeaveCriticalSection(&m_csSessionList);
+		return "FAIL WRONGPASSWORD";
+	}
 
 	std::string leaveString = "LEAVE " + std::to_string((int)userSession.Socket);
 	SendToRoom(SessionIndex, WrapperHandler::Wrap(leaveString), false);
@@ -386,7 +395,12 @@ std::string TCPHandler::JoinRoom(int SessionIndex, std::string RoomTag) {
 	RoomHandOff(SessionIndex, oldRoom);
 
 	if (!RoomManager::Get().LookUpRoom(RoomTag))
+	{
 		RoomManager::Get().MakeRoom(RoomTag, SessionIndex);
+		RoomManager::Get().SetPassword(RoomTag, Password);
+
+	}
+
 
 	std::string joinMessage = "JOIN " + std::to_string((int)userSession.Socket);
 	SendToRoom(SessionIndex, WrapperHandler::Wrap(joinMessage), false);

@@ -79,7 +79,7 @@ public:
 	void SendToTarget(int SessionIndex, std::string message);
 	void SendToAll(int SessionIndex, std::string message);
 	void SendToRoom(int SessionIndex, std::string message, bool includeSender);
-	std::string JoinRoom(int SessionIndex, std::string RoomTag);
+	std::string JoinRoom(int SessionIndex, std::string RoomTag, std::string Password);
 	std::vector<SOCKET> CollectIDs();
 	SOCKET GetSocket(int SessionIndex) const;
 	int GetSessionIndex(SOCKET socket) const;

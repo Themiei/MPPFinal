@@ -137,8 +137,26 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 			return;
 		}
 
+		size_t roomtag = Packet.find_first_of(" ");
+		std::string password;
 
-		std::string status = handler->JoinRoom(sessionIndex, Packet);
+		if (roomtag == std::string::npos) {
+			password.clear();
+		}
+		else
+		{
+			password = Packet.substr(roomtag + 1, Packet.size());
+			Packet.erase(roomtag, Packet.size());
+		}
+
+		if (Packet.empty())
+		{
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("JOIN \"ERROR\""));
+			return;
+		}
+
+
+		std::string status = handler->JoinRoom(sessionIndex, Packet, password);
 
 		std::string Buffer = "JOIN \"" + status;
 		Buffer.append("\"");
