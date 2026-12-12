@@ -84,7 +84,44 @@ bool TextHandler::ParseCommand(std::string& Packet, TCPHandler* pThis)
 		Buffer = WrapperHandler::Wrap(Buffer);
 		return pThis->SendData(Buffer.c_str(), (int)Buffer.size());
 	}
+	case 'k':
+	{
+		size_t commandWord = Packet.find_first_of(" ");
+		if (commandWord != 1)
+		{
+			LOG_ERROR("Invalid Command");
+			return true;
+		}
+		Packet.erase(0, commandWord + 1);
+		std::string Buffer = Packet;
+		Buffer.insert(0, "KICK ");
+		Buffer = WrapperHandler::Wrap(Buffer);
+		return pThis->SendData(Buffer.c_str(), (int)Buffer.size());
+	}
+	case 'p':
+	{
+		size_t commandWord = Packet.find_first_of(" ");
 
+		if (commandWord != 1)
+		{
+			if (Packet.size() != 1)
+			{
+				LOG_ERROR("Invalid input");
+				return true;
+			}
+
+			std::string Buffer = "PASS";
+			Buffer = WrapperHandler::Wrap(Buffer);
+			return pThis->SendData(Buffer.c_str(), (int)Buffer.size());
+		}
+
+		Packet.erase(0, commandWord + 1);
+		std::string Buffer = Packet;
+		Buffer.insert(0, "PASS ");
+		Buffer = WrapperHandler::Wrap(Buffer);
+		return pThis->SendData(Buffer.c_str(), (int)Buffer.size());
+
+	}
 	default:
 	{
 		LOG_ERROR("Invalid Command");
@@ -259,6 +296,10 @@ std::string TextHandler::ParseText(std::string Packet) {
 			{
 				return "Room name missing";
 			}
+			else if (Message == "FAIL WRONGPASSWORD")
+			{
+				return "Password is wrong";
+			}
 			else
 			{
 				return "Invalid text received";
@@ -273,6 +314,87 @@ std::string TextHandler::ParseText(std::string Packet) {
 	else if (command == "LEAVE") {
 		std::string Message = "User " + Packet;
 		Message.append(" has left the room");
+		return Message;
+	}
+	else if (command == "PASS") {
+
+		if (Packet[0] == '"')
+		{
+
+			std::string Message = OpenText(Packet);
+
+
+			if (Message == "SUCCESS")
+			{
+				return "Password change Successful";
+			}
+			else if (Message == "FAIL NOTMASTER")
+			{
+				return "You are not master of this room";
+			}
+			else
+			{
+				return "Invalid text received";
+			}
+		}
+
+
+		std::string Message = ("The room password was changed");
+		return Message;
+	}
+	else if (command == "KICK") {
+
+		if (Packet[0] == '"')
+		{
+
+			std::string Message = OpenText(Packet);
+
+
+			if (Message == "SUCCESS")
+			{
+				return "Kick Successful";
+			}
+			else if (Message == "FAIL NOTROOMMASTER")
+			{
+				return "You are not master of this room";
+			}
+			else if (Message == "FAIL SAMEUSER")
+			{
+				return "You cannot kick yourself";
+			}
+			else if (Message == "FAIL USERNOTINROOM")
+			{
+				return "This user is not in the room";
+			}
+			else if (Message == "ERROR USER OUT OF INDEX")
+			{
+				return "User is invalid";
+			}
+			else if (Message == "ERROR")
+			{
+				return "Kick failed due to error";
+			}
+			else
+			{
+				return "Invalid text received";
+			}
+		}
+
+
+		
+		if (Packet == "SELF")
+		{
+			return "You have been kicked from the room";
+		}
+
+		std::string Message = "User " + Packet;
+		Message.append(" has been kicked from the room");
+		return Message;
+
+	}
+	else if (command == "MASTER") {
+		std::string Message = "User " + Packet;
+		Message.append(" is promoted to room master");
 		return Message;
 	}
 	else {
