@@ -157,6 +157,7 @@ void TCPHandler::CloseSession(int SessionIndex)
 {
 	EnterCriticalSection(&m_csSessionList);
 	Session* SessionInfo = &m_SessionList[SessionIndex];
+	std::string roomTag = SessionInfo->RoomTag;
 	m_SessionList[SessionIndex].RoomTag.clear();
 	LOG_INFO("Connection closed. SessionIndex:%d, ThreadID:%lu",
 		SessionIndex, SessionInfo->dwThreadID);
@@ -167,6 +168,7 @@ void TCPHandler::CloseSession(int SessionIndex)
 
 
 	ResetSession(SessionIndex);
+	RoomHandOff(SessionIndex, roomTag);
 	LeaveCriticalSection(&m_csSessionList);
 }
 
@@ -381,18 +383,7 @@ std::string TCPHandler::JoinRoom(int SessionIndex, std::string RoomTag) {
 
 	userSession.RoomTag = RoomTag;
 
-	bool empty = true;
-	for (auto& session : m_SessionList) {
-		if (session.RoomTag == oldRoom)
-		{
-			empty = false;
-			break;
-		}
-	}
-
-	if (empty && oldRoom != "Lobby") {
-		RoomManager::Get().RemoveRoom(oldRoom);
-	}
+	RoomHandOff(SessionIndex, oldRoom);
 
 	if (!RoomManager::Get().LookUpRoom(RoomTag))
 		RoomManager::Get().MakeRoom(RoomTag, SessionIndex);
@@ -403,4 +394,42 @@ std::string TCPHandler::JoinRoom(int SessionIndex, std::string RoomTag) {
 	LeaveCriticalSection(&m_csSessionList);
 
 	return "SUCCESS";
+}
+
+//Function requires a Critical Section to be called
+void TCPHandler::RoomHandOff(int SessionIndex, std::string RoomTag) {
+
+	RoomManager& roomHandle = RoomManager::Get();
+	if (roomHandle.LookUpRoom(RoomTag) == false || RoomTag == "Lobby")
+		return;
+
+	int newSessionIndex = -1;
+
+	for (int i = 0; i < MAX_SESSION_LIMIT; i++) {
+		if (m_SessionList[i].Socket == INVALID_SOCKET)
+			continue;
+
+		if (m_SessionList[i].RoomTag == RoomTag)
+		{
+			newSessionIndex = m_SessionList[i].Data.SessionIndex;
+			break;
+		}
+	}
+
+	if (newSessionIndex == -1)
+	{
+		roomHandle.RemoveRoom(RoomTag);
+		return;
+	}
+
+
+	if (roomHandle.GetOwner(RoomTag) == SessionIndex)
+	{
+		roomHandle.SetOwner(RoomTag, newSessionIndex);
+		std::string Buffer = "MASTER " + std::to_string(GetSocket(newSessionIndex));
+		SendToRoom(newSessionIndex, WrapperHandler::Wrap(Buffer), true);
+	}
+	
+	return;
+
 }

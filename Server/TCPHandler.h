@@ -83,7 +83,7 @@ public:
 	std::vector<SOCKET> CollectIDs();
 	SOCKET GetSocket(int SessionIndex) const;
 	int GetSessionIndex(SOCKET socket) const;
-
+	void RoomHandOff(int SessionIndex, std::string Roomtag);
 
 };
 
