@@ -180,7 +180,7 @@ RoomManager.cpp
 99 - 214: StartPoll, EndPoll, Vote, PollResult, InquirePoll
 
 TextHandler.cpp
-5 - 257: 
+5 - 267: 
 	Chat 24, 
 	UserList 40, 
 	Quit 56, 
