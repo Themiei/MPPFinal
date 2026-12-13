@@ -85,17 +85,58 @@ Any command may return "ERROR SESSIONINDEX OUT OF INDEX".
 	MASTER <MASTER {UserID}> -> Room
 Section 3 (User Guide)
 
-Any text: Chat to Room
-/w id msg: Whisper
+Any text: Chat [hi room]
+	You see: [276]: hi room
+	Others in your room see the same line
+	Empty message -> "Chat failed: empty message"
+/w id msg: Whisper [id] [msg]
+	You see: Whisper sent
+	280 sees: Whisper from 276: see you later
+	Errors: No user with that ID / Tried to message self / No message typed for whisper
 /l: User List
+	You see: 3 users online: 276 280 252
 /h: Help
+	You see: the list of commands (protocol names, see Limitations)
 /q: Quit
-/j room [Password]: Join or Create room
+	You see: Quit Success   (the client then closes)
+	Others:  User 276 has left
+/j room [Password]: Join or Create room -> "Join Sent" (others in games see "User has joined the room")
+	/j games secret
+	You see: Join Sent (room created and locked; you are master)
+	Old room: User 276 has left the room
+	/j games -> Password is wrong
+	/j games (again) -> You cannot join a room you are already in
+	/j -> Invalid Command
 /p [Password]: Set or Clear Password (Master)
+	/p newpw -> Password change Successful
+	Others in the room: The room password was changed
+	/p -> clears the password
+	Not master -> You are not master of this room
 /k id: Kick (Master)
+	/k 280 -> Kick Successful
+	280 sees: You have been kicked from the room (moved to Lobby)
+	Room sees: User 280 has been kicked from the room
+	Errors: This user is not in the room / You cannot kick yourself / You are not master of this room / User is invalid
 /o question: Opens Poll
-/v y/n: Vote
+	/o Pizza tonight?
+	You see: Poll Successful
+	Room sees: Poll from 276: Pizza tonight?
+	Poll already running -> Another poll is already active
+/v y/n: Vote -> "Vote Successful"
+	/v y -> Vote Successful
+	Again -> Vote already casted
+	No poll -> No poll active
 /e: End Poll (Creator/Master)
+	/e -> Poll Ended
+	Room sees: Poll Ended : Pizza tonight?: 2 yes, 1 no
+	Others -> Not allowed to end the poll
+
+Automatic messages
+           On connect: Welcome to Server! Your ID is 276 2 other users online: 280 252
+           Others see: New Connection! 276
+           Master leaves: User 280 is promoted to room master
+           Someone crashes: User 276 has disconnected.
+           Invalid / command typed: Invalid Command
 
 Limitations:
 IDs change on reconnect, kick is not a ban
@@ -108,4 +149,99 @@ commands are case-insensitive (/J works)
 HELP lists protocol names not the / letters
 
 Section 4 (Code Locations)
-Section5
+
+Server:
+
+TCPHandler.cpp
+
+3 - 69: Start
+71 - 122: Run
+134 - 154: AddSession
+156 - 173: CloseSession
+175 - 223: RecvThread
+243 - 256: SendToTarget
+258 - 271: SendToAll
+273 - 285: CollectIDs
+293 - 315: SendWelcomeText
+317 - 323: SendQuitMessage
+325 - 331: SendDisconnectMessage
+346 - 363: SendToRoom
+365 - 411: JoinRoom
+414 - 449: RoomHandOff
+451 - 473: SetRoomPassword
+475 - 521: KickUser
+523 - 542: StartRoomPoll
+544 - 555: VoteRoomPoll
+557 - 579: EndRoomPoll
+
+RoomManager.cpp
+3 - 5: Constructor
+7 - 97: GetOwner, LookUpRoom, MakeRoom, RemoveRoom, SetOwner, SetPassword, GetPassword
+99 - 214: StartPoll, EndPoll, Vote, PollResult, InquirePoll
+
+TextHandler.cpp
+5 - 257: 
+	Chat 24, 
+	UserList 40, 
+	Quit 56, 
+	Whisper 63, 
+	Help 118, 
+	Join 130, 
+	Pass 167, 
+	Kick 180, 
+	Poll 215, 
+	EndPoll 231, 
+	Vote 241
+
+CommandDictionary.cpp
+4 - 17: Command Table
+18 - 30: LookUp
+32 - 40: ReturnDescriptions
+
+WrapperHandler.cpp
+4 - 56: ParseMessage: splitting < > packets, overflow discard
+58 - 66: Wrap
+
+Logger.cpp
+13 - 34: Logger::Log
+
+Client
+
+TCPHandler.cpp
+6 - 56: Start
+58 - 77: Run
+79 - 92: End
+98 - 137: RecvThread
+139 - 150: SendData
+
+TextHandler.cpp
+5 - 175: ParseCommand
+	/w 20, 
+	/h 35, 
+	/l 45, 
+	/q 57, 
+	/j 73, 
+	/k 87, 
+	/p 101, 
+	/o 125, 
+	/v 139, 
+	/e 154
+177 - 555: ParseText:
+	WELCOMEMSG 185, 
+	WELCOMEINFO/USERLIST 191, 
+	CHAT 221, 
+	WHISPER 248, 
+	QUIT 297, 
+	DISCONNECT 306, 
+	HELP 309, 
+	JOIN 312, 
+	LEAVE 352, 
+	PASS 357, 
+	KICK 383, 
+	MASTER 433, 
+	POLL 438, 
+	VOTE 474, 
+	ENDPOLL 506
+557 - 569: OpenText
+
+(Shared) Logger and WrapperHandler in Server
