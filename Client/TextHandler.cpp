@@ -122,6 +122,46 @@ bool TextHandler::ParseCommand(std::string& Packet, TCPHandler* pThis)
 		return pThis->SendData(Buffer.c_str(), (int)Buffer.size());
 
 	}
+	case 'o':
+	{
+		size_t commandWord = Packet.find_first_of(" ");
+		if (commandWord != 1)
+		{
+			LOG_ERROR("Invalid Command");
+			return true;
+		}
+		Packet.erase(0, commandWord + 1);
+		std::string Buffer = Packet;
+		Buffer.insert(0, "POLL ");
+		Buffer = WrapperHandler::Wrap(Buffer);
+		return pThis->SendData(Buffer.c_str(), (int)Buffer.size());
+	}
+	case 'v':
+	{
+		size_t commandWord = Packet.find_first_of(" ");
+		if (commandWord != 1)
+		{
+			LOG_ERROR("Invalid Command");
+			return true;
+		}
+		Packet.erase(0, commandWord + 1);
+		Packet[0] = (char)std::toupper((unsigned char)Packet[0]);
+		std::string Buffer = Packet;
+		Buffer.insert(0, "VOTE ");
+		Buffer = WrapperHandler::Wrap(Buffer);
+		return pThis->SendData(Buffer.c_str(), (int)Buffer.size());
+	}
+	case 'e':
+	{
+		if ((int)Packet.size() != 1)
+		{
+			LOG_ERROR("Invalid Command");
+			return true;
+		}
+		std::string Buffer = WrapperHandler::Wrap("ENDPOLL");
+		bool status = pThis->SendData(Buffer.c_str(), (int)Buffer.size());
+		return status;
+	}
 	default:
 	{
 		LOG_ERROR("Invalid Command");
@@ -395,6 +435,119 @@ std::string TextHandler::ParseText(std::string Packet) {
 	else if (command == "MASTER") {
 		std::string Message = "User " + Packet;
 		Message.append(" is promoted to room master");
+		return Message;
+	}
+	else if (command == "POLL") {
+
+		if (Packet[0] == '"')
+		{
+
+			std::string Message = OpenText(Packet);
+
+
+			if (Message == "SUCCESS")
+			{
+				return "Poll Successful";
+			}
+			else if (Message == "FAIL POLLACTIVE")
+			{
+				return "Another poll is already active";
+			}
+			else if (Message == "ERROR")
+			{
+				return "Poll failed due to error";
+			}
+			else
+			{
+				return "Invalid text received";
+			}
+		}
+
+		size_t senderIDSize = Packet.find_first_of(" ");
+		std::string senderIDString = Packet.substr(0, senderIDSize);
+
+		std::string Message = OpenText(Packet);
+
+		std::string Info = "Poll from ";
+		Info.append(senderIDString + ": ");
+		Message.insert(0, Info);
+		return Message;
+	}
+	else if (command == "VOTE") {
+
+		if (Packet[0] == '"')
+		{
+
+			std::string Message = OpenText(Packet);
+
+
+			if (Message == "SUCCESS")
+			{
+				return "Vote Successful";
+			}
+			else if (Message == "FAIL ALRVOTED")
+			{
+				return "Vote already casted";
+			}
+			else if (Message == "FAIL NOPOLL")
+			{
+				return "No poll active";
+			}
+			else if (Message == "ERROR")
+			{
+				return "Vote failed";
+			}
+			else
+			{
+				return "Invalid text received";
+			}
+		}
+
+		return "Invalid text received";
+	}
+	else if (command == "ENDPOLL") {
+
+		if (Packet[0] == '"')
+		{
+
+			std::string Message = OpenText(Packet);
+
+
+			if (Message == "SUCCESS")
+			{
+				return "Poll Ended";
+			}
+			
+			else if (Message == "FAIL NOPOLL")
+			{
+				return "No poll to end";
+			}
+			else if (Message == "FAIL NOACCESS")
+			{
+				return "Not allowed to end the poll";
+			}
+			else if (Message == "ERROR")
+			{
+				return "Pollend failed due to error";
+			}
+			else
+			{
+				return "Invalid text received";
+			}
+		}
+
+		size_t yesSize = Packet.find_first_of(" ");
+		std::string yes = Packet.substr(0, yesSize);
+		Packet.erase(0, yesSize + 1);
+
+		size_t noSize = Packet.find_first_of(" ");
+		std::string no = Packet.substr(0, noSize);
+		Packet.erase(0, noSize + 1);
+
+		std::string Message = OpenText(Packet);
+		std::string Info = "Poll Ended : ";
+		Message.insert(0, Info);
+		Message.append(": " + yes + " yes, " + no + " no");
 		return Message;
 	}
 	else {
