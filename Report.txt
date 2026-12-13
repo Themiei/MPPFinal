@@ -1,0 +1,111 @@
+Section 1 (Feature List):
+	Multi-Connection
+	Packet Management
+	Welcome Message
+	Broadcast Chat
+	Whispering
+	UserList
+	Quit and Close
+	Help Menu
+	Rooms
+	Room Masters, Password locks, Kicking
+	Polls
+Section 2 (Packet Table)
+
+Notation: [x] = filled in by the sender, {x} = filled in by the server.
+All packets are wrapped in < >.
+Results go back to the sender only and are quoted. Example <JOIN "SUCCESS">
+Unquoted packets are announcements to others.
+Any command may return "ERROR SESSIONINDEX OUT OF INDEX".
+
+
+	Client -> Server:
+	HELP <HELP>
+		Sent: <HELP {Description}>
+	USERLIST <USERLIST>
+		Sent: <USERLIST {UserSize} {Users}>
+	QUIT <QUIT>
+		Sent: <QUIT "SUCCESS">
+		Sent: <QUIT {User}> -> All Others
+	WHISPER <WHISPER [TargetID] [Message]>
+		Sent: <WHISPER SUCCESS>
+		Sent: <WHISPER FAIL INVALIDID>
+		Sent: <WHISPER ERROR>
+		Sent: <WHISPER FAIL ID SAME AS SELF>
+		Sent: <WHISPER FAIL DY>
+		Sent: <WHISPER {SenderID} {ReceiverID} [Text]> -> Receiver
+	CHAT <CHAT [Message]>
+		Sent: <CHAT FAIL EMPTYMESSAGE>
+		Sent: <CHAT {UserID} [Text]> -> Room
+	JOIN <JOIN [Room] [Password]>
+		Sent: <JOIN SUCCESS>
+		Sent: <JOIN FAIL ALREADYINROOM>
+		Sent: <JOIN ERROR SESSIONINDEX OUT OF INDEX>
+		Sent: <JOIN ERROR>
+		Sent: <JOIN FAIL WRONGPASSWORD>
+		Sent: <JOIN {User}> -> Room
+	PASS <PASS [Password]>
+		Sent: <PASS SUCCESS>
+		Sent: <PASS FAIL NOTMASTER>
+		Sent: <PASS CHANGE> -> Room
+	KICK <KICK [UserID]>
+		Sent: <KICK SUCCESS>
+		Sent: <KICK FAIL NOTROOMMASTER>
+		Sent: <KICK FAIL USERNOTINROOM>
+		Sent: <KICK FAIL INVALIDID>
+		Sent: <KICK FAIL USERNOTFOUND>
+		Sent: <KICK FAIL SAMEUSER>
+		Sent: <KICK ERROR USER OUT OF INDEX>
+		Sent: <KICK ERROR>
+		Sent: <KICK SELF> -> KickedUser
+		Sent: <KICK {User}> -> Room
+	ENDPOLL <ENDPOLL>
+		Sent: <ENDPOLL SUCCESS>
+		Sent: <ENDPOLL FAIL NOPOLL>
+		Sent: <ENDPOLL FAIL NOACCESS>
+		Sent: <ENDPOLL ERROR SESSIONINDEX OUT OF INDEX>
+		Sent: <ENDPOLL {NumYes} {NumNo} [Question]> -> Room
+	POLL <POLL [Question]>
+		Sent: <POLL SUCCESS>
+		Sent: <POLL FAIL POLLACTIVE>
+		Sent: <POLL ERROR>
+		Sent: <POLL {User} [Question]> -> Room
+	VOTE <VOTE [Y/N]>
+		Sent: <VOTE SUCCESS>
+		Sent: <VOTE FAIL ALRVOTED>
+		Sent: <VOTE FAIL NOPOLL>
+		Sent: <VOTE ERROR>
+	
+	Server -> Client Only:
+	WELCOMEMSG <WELCOMEMSG {Text}> -> Joined
+	WELCOMEMSG <WELCOMEMSG {JoinedText}> -> All Others
+	WELCOMEINFO <WELCOMEINFO {UserAmt} {UserIDs}> -> Joined
+	DISCONNECT <DISCONNECT {Text}> -> All Others
+	LEAVE <LEAVE {UserID}> -> Room
+	MASTER <MASTER {UserID}> -> Room
+Section 3 (User Guide)
+
+Any text: Chat to Room
+/w id msg: Whisper
+/l: User List
+/h: Help
+/q: Quit
+/j room [Password]: Join or Create room
+/p [Password]: Set or Clear Password (Master)
+/k id: Kick (Master)
+/o question: Opens Poll
+/v y/n: Vote
+/e: End Poll (Creator/Master)
+
+Limitations:
+IDs change on reconnect, kick is not a ban
+passwords are case sensitive and may contain spaces
+Room names cannot contain spaces
+a password given for an open room is ignored
+polls are yes/no, one vote per id and only totals are looked at
+the master role passes to the lowest slot
+commands are case-insensitive (/J works)
+HELP lists protocol names not the / letters
+
+Section 4 (Code Locations)
+Section5
