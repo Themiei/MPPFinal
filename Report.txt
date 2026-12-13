@@ -1,15 +1,26 @@
 Section 1 (Feature List):
 	Multi-Connection
+		Uses multi-threading for multiconnections, stores connections in a sessionlist
 	Packet Management
+		<> to indicate start and end of a message, packet information stored as values and message content as ""
 	Welcome Message
+		Detects new connections, automatically sends
 	Broadcast Chat
+		Scans all available sockets to send in the same room
 	Whispering
+		Matches the correct socket to send
 	UserList
+		Return a list of all available sockets and their respective ids
 	Quit and Close
+		Hand shake protocol, once server confirms quit is successful, handles edge case where client just ends as well
 	Help Menu
+		Return string of all descriptions of commands
 	Rooms
+		Rooms managed by room handler, room list is managed by a tag system
 	Room Masters, Password locks, Kicking
+		Rooms do contain a sessionindex for a master and a password. able to reassign labels. when the master leaves, 				RoomHandOff makes the first remaining member master
 	Polls
+		Poll question, creator and votes are stored in the room's RoomInfo Results collate when ended
 Section 2 (Packet Table)
 
 Notation: [x] = filled in by the sender, {x} = filled in by the server.
