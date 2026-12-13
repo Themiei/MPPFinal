@@ -311,9 +311,7 @@ std::string TextHandler::ParseText(std::string Packet) {
 	}
 	else if (command == "JOIN") {
 
-		size_t senderIDSize = Packet.find_first_of(" ");
-		std::string senderIDString = Packet.substr(0, senderIDSize);
-
+		
 		if (Packet[0] == '"')
 		{
 
