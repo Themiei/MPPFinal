@@ -11,9 +11,9 @@
 #include <string.h>
 #include <atomic>
 
-#include "Logger.h"
+#include "../Server/Logger.h"
 #include "TextHandler.h"
-#include "WrapperHandler.h"
+#include "../Server/WrapperHandler.h"
 
 #pragma comment(lib, "Ws2_32.lib")
 

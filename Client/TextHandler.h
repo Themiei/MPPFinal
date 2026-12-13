@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
-#include "Logger.h"
+#include "../Server/Logger.h"
 
 class TCPHandler;
 class WrapperHandler;
