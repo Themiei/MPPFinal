@@ -52,3 +52,4 @@ public:
 	std::string InquirePoll(std::string RoomTag, int& yes, int& no);
 };
 
+//manages room

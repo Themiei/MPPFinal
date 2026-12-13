@@ -31,5 +31,5 @@ class Logger
 		std::atomic<LogLevel> m_MinLevel{ LogLevel::Debug };
 };
 
-//Logger allows logs info and warning to be sent to the screen in an organised manner
+
 
