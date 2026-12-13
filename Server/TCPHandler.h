@@ -86,6 +86,9 @@ public:
 	void RoomHandOff(int SessionIndex, std::string Roomtag);
 	std::string SetRoomPassword(int SessionIndex, std::string NewPassword);
 	std::string KickUser(int SessionIndex, int user);
+	std::string StartRoomPoll(int SessionIndex, std::string Question);
+	std::string VoteRoomPoll(int SessionIndex, bool Answer);
+	std::string EndRoomPoll(int SessionIndex);
 };
 
 //TCPHandler main purpose is to provide the main loop for listening to the TCP channel and is in charge of actually sending the message out

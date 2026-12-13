@@ -519,3 +519,61 @@ std::string TCPHandler::KickUser(int SessionIndex, int user) {
 	LeaveCriticalSection(&m_csSessionList);
 	return "SUCCESS";
 }
+
+std::string TCPHandler::StartRoomPoll(int SessionIndex, std::string Question) {
+	if (SessionIndex >= MAX_SESSION_LIMIT || SessionIndex <= -1)
+		return "ERROR SESSIONINDEX OUT OF INDEX";
+	EnterCriticalSection(&m_csSessionList);
+	RoomManager& roomHandle = RoomManager::Get();
+	Session& userSession = m_SessionList[SessionIndex];
+	std::string userTag = userSession.RoomTag;
+
+	std::string Result = roomHandle.StartPoll(userTag, Question, SessionIndex);
+
+
+	if (Result == "SUCCESS") {
+		std::string Buffer = "POLL " + std::to_string(GetSocket(SessionIndex));
+		Buffer.append(" \"" + Question + "\"");
+		SendToRoom(SessionIndex, WrapperHandler::Wrap(Buffer), false);
+	}
+
+	LeaveCriticalSection(&m_csSessionList);
+	return Result;
+}
+
+std::string TCPHandler::VoteRoomPoll(int SessionIndex, bool Answer) {
+	if (SessionIndex >= MAX_SESSION_LIMIT || SessionIndex <= -1)
+		return "ERROR SESSIONINDEX OUT OF INDEX";
+	EnterCriticalSection(&m_csSessionList);
+	RoomManager& roomHandle = RoomManager::Get();
+	Session& userSession = m_SessionList[SessionIndex];
+	std::string userTag = userSession.RoomTag;
+
+	std::string Result = roomHandle.Vote(userTag, SessionIndex, Answer);
+	LeaveCriticalSection(&m_csSessionList);
+	return Result;
+}
+
+std::string TCPHandler::EndRoomPoll(int SessionIndex) {
+	if (SessionIndex >= MAX_SESSION_LIMIT || SessionIndex <= -1)
+		return "ERROR SESSIONINDEX OUT OF INDEX";
+
+	EnterCriticalSection(&m_csSessionList);
+	RoomManager& roomHandle = RoomManager::Get();
+	Session& userSession = m_SessionList[SessionIndex];
+	std::string userTag = userSession.RoomTag;
+
+	int yes = 0;
+	int no = 0;
+
+	std::string Result = roomHandle.InquirePoll(userTag, yes, no);
+	std::string End = roomHandle.EndPoll(userTag, SessionIndex);
+	if (End == "SUCCESS") {
+		std::string Buffer = "ENDPOLL " + std::to_string(yes) + " " + std::to_string(no);
+		Buffer.append(" \"" + Result + "\"");
+		SendToRoom(SessionIndex, WrapperHandler::Wrap(Buffer), true);
+	}
+
+	LeaveCriticalSection(&m_csSessionList);
+	return End;
+}

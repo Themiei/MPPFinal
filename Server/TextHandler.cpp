@@ -210,6 +210,56 @@ void TextHandler::ParseCommand(std::string& Packet, TCPHandler* handler, int &se
 		std::string Buffer = "KICK \"" + status + "\"";
 		Buffer = WrapperHandler::Wrap(Buffer);
 		handler->SendToTarget(sessionIndex, Buffer);
+		break;
+	}
+	case CommandDictionary::Commands::Poll:
+	{
+		LOG_INFO("Poll Command used");
+
+		if (Packet.empty())
+		{
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("POLL \"ERROR\""));
+			return;
+		}
+
+		std::string status = handler->StartRoomPoll(sessionIndex, Packet);
+		std::string Buffer = "POLL \"" + status + "\"";
+		Buffer = WrapperHandler::Wrap(Buffer);
+		handler->SendToTarget(sessionIndex, Buffer);
+		break;
+	}
+	case CommandDictionary::Commands::EndPoll:
+	{
+		LOG_INFO("EndPoll Command used");
+
+		std::string status = handler->EndRoomPoll(sessionIndex);
+		std::string Buffer = "ENDPOLL \"" + status + "\"";
+		Buffer = WrapperHandler::Wrap(Buffer);
+		handler->SendToTarget(sessionIndex, Buffer);
+		break;
+	}
+	case CommandDictionary::Commands::Vote:
+	{
+		LOG_INFO("Vote Command used");
+
+		bool answer = false;
+
+		if (Packet == "Y") {
+			answer = true;
+		}
+		else if (Packet == "N") {
+			answer = false;
+		}
+		else {
+			handler->SendToTarget(sessionIndex, WrapperHandler::Wrap("VOTE \"ERROR\""));
+			return;
+		}
+
+		std::string status = handler->VoteRoomPoll(sessionIndex, answer);
+		std::string Buffer = "VOTE \"" + status + "\"";
+		Buffer = WrapperHandler::Wrap(Buffer);
+		handler->SendToTarget(sessionIndex, Buffer);
+		break;
 	}
 	}
 

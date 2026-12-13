@@ -10,6 +10,9 @@ CommandDictionary::CommandDictionary() {
 	commandMap["JOIN"] = { CommandDictionary::Commands::Join, "Joins a room", "JOIN [room]" };
 	commandMap["PASS"] = { CommandDictionary::Commands::Pass, "If a room master, sets a password for the room", "PASS [password]" };
 	commandMap["KICK"] = { CommandDictionary::Commands::Kick, "If a room master, kicks user", "KICK [id]" };
+	commandMap["ENDPOLL"] = { CommandDictionary::Commands::EndPoll, "If a room master or poll creator, ends the poll", "ENDPOLL"};
+	commandMap["POLL"] = { CommandDictionary::Commands::Poll, "Starts a poll if there are no polls up", "POLL [pollquestion]"};
+	commandMap["VOTE"] = { CommandDictionary::Commands::Vote, "Votes in a poll if not voted yet", "VOTE [y/n]"};
 
 }
 bool CommandDictionary::Lookup(const std::string& name, Commands& out) {

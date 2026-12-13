@@ -16,7 +16,10 @@ public:
 		Chat,
 		Join, 
 		Pass,
-		Kick
+		Kick,
+		EndPoll,
+		Poll,
+		Vote
 	};
 	
 	struct CommandList {
