@@ -1,6 +1,6 @@
 #include "TextHandler.h"
 #include "TCPHandler.h"
-#include "WrapperHandler.h"
+#include "../Server/WrapperHandler.h"
 
 bool TextHandler::ParseCommand(std::string& Packet, TCPHandler* pThis)
 {
